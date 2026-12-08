@@ -29,7 +29,7 @@ check_paths "$all" tests/integration/main.cpp
 check_paths "$all" .github/workflows/build-portable-mlir-toolchain.yml
 check_paths $'run-linux=true\nrun-macos=false\nwindows-build=none' .github/workflows/build-mlir-linux-runner.yml
 check_paths $'run-linux=false\nrun-macos=true\nwindows-build=mlir' scripts/toolchain/macos/deleted.sh scripts/toolchain/windows/new.ps1 tests/test-windows.ps1
-check_paths $'run-linux=false\nrun-macos=false\nwindows-build=none' README.md tests/test-ci.sh scripts/ci/changed-platforms.sh scripts/ci/verify-release-tag.sh
+check_paths $'run-linux=false\nrun-macos=false\nwindows-build=none' README.md tests/test-ci.sh scripts/ci/changed-platforms.sh scripts/ci/check-release-tag.sh
 check_paths $'run-linux=false\nrun-macos=false\nwindows-build=zstd' tests/test-windows.ps1
 
 # Exercise deletion and rename enumeration with a real Git diff.
@@ -46,7 +46,7 @@ git -C "$tmp" add -u
 [[ "$(git -C "$tmp" diff --cached --no-renames --name-only -z "$tree" | bash scripts/ci/changed-platforms.sh)" == $'run-linux=true\nrun-macos=false\nwindows-build=none' ]]
 
 # Check the release tag against the same tag namespace as the workflow checkout.
-check_tag="$PWD/scripts/ci/verify-release-tag.sh"
+check_tag="$PWD/scripts/ci/check-release-tag.sh"
 (
   cd "$tmp"
   export RELEASE_TAG=2026.12.07
