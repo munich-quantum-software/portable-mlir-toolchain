@@ -72,5 +72,5 @@ LLVM/MLIR.
 - Follow the repository's gitmoji subject style. Sign commits and annotated
   tags, and verify signatures before pushing. Record AI help with `Assisted-by`,
   never an AI `Co-authored-by` trailer.
-- Assign submitted PRs to `@burgholzer` and apply appropriate existing labels.
-  Describe the change and its validation without claiming pending CI has passed.
+- Apply appropriate existing labels. Describe the change and its validation
+  without claiming pending CI has passed.
