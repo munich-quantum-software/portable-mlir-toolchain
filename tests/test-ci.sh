@@ -45,38 +45,32 @@ rm "$tmp/scripts/toolchain/linux/old.sh"
 git -C "$tmp" add -u
 [[ "$(git -C "$tmp" diff --cached --no-renames --name-only -z "$tree" | bash scripts/ci/changed-platforms.sh)" == $'run-linux=true\nrun-macos=false\nwindows-build=none' ]]
 
-# Stub GitHub for LLVM ref resolution and signed release tag verification.
+# Check the release tag against the same tag namespace as the workflow checkout.
+check_tag="$PWD/scripts/ci/verify-release-tag.sh"
+(
+  cd "$tmp"
+  export RELEASE_TAG=2026.12.07
+  bash "$check_tag"
+  git update-ref "refs/tags/$RELEASE_TAG" "$tree"
+  if bash "$check_tag"; then echo 'Accepted an existing tag' >&2; exit 1; fi
+  if RELEASE_TAG=main bash "$check_tag"; then echo 'Accepted a non-date tag' >&2; exit 1; fi
+)
+
+# Stub GitHub for LLVM ref resolution.
 mkdir "$tmp/bin"
 cat > "$tmp/bin/gh" <<'STUB'
 #!/bin/bash
-if [[ "$2" == repos/llvm/llvm-project/commits/* ]]; then
-  echo "$LLVM_SHA"
-  exit 0
-fi
-if [[ "$2" == */git/ref/* ]]; then
-  [[ "$TAG_KIND" == tag ]] && echo abc
-  exit 0
-fi
-printf '{"verification":{"verified":%s},"object":{"type":"commit","sha":"%s"}}' "$TAG_VERIFIED" "$TAG_COMMIT"
+[[ "$2" == repos/llvm/llvm-project/commits/* ]] || exit 1
+echo "$LLVM_SHA"
 STUB
 chmod +x "$tmp/bin/gh"
-export PATH="$tmp/bin:$PATH" RELEASE_TAG=v1 GITHUB_REPOSITORY=owner/repo GITHUB_SHA=123
+export PATH="$tmp/bin:$PATH"
 export LLVM_SHA=1234567890abcdef1234567890abcdef12345678
 for ref in main 1234567 123.4.5 llvmorg-23.1.4-rc1; do
   [[ "$(bash scripts/ci/resolve-llvm-ref.sh "$ref")" == "$(printf 'sha=%s\narchive-ref=%s' "$LLVM_SHA" "$LLVM_SHA")" ]]
 done
 [[ "$(bash scripts/ci/resolve-llvm-ref.sh llvmorg-23.1.4)" == "$(printf 'sha=%s\narchive-ref=llvmorg-23.1.4' "$LLVM_SHA")" ]]
-export TAG_KIND=tag TAG_VERIFIED=true TAG_COMMIT=123
-bash scripts/ci/verify-release-tag.sh
-for bad in unsigned wrong-commit lightweight; do
-  export TAG_KIND=tag TAG_VERIFIED=true TAG_COMMIT=123
-  case "$bad" in
-    unsigned) TAG_VERIFIED=false ;;
-    wrong-commit) TAG_COMMIT=456 ;;
-    lightweight) TAG_KIND=commit ;;
-  esac
-  if bash scripts/ci/verify-release-tag.sh; then echo "Accepted $bad tag" >&2; exit 1; fi
-done
+
 # Exercise the Linux wrapper without a Docker daemon, including a failed stage.
 cat > "$tmp/bin/docker" <<'DOCKER'
 #!/bin/bash

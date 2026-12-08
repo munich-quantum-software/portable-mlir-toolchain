@@ -13,7 +13,7 @@ on:
         required: true
         type: boolean
       release-tag:
-        description: "Tag for the GitHub release (e.g., 2026.12.07)"
+        description: "New release tag to create (e.g., 2026.12.07)"
         required: true
         type: string
       release-notes:
@@ -65,10 +65,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LLVM_REF: ${{ inputs.llvm-project-ref || 'llvmorg-23.1.7' }}
         run: bash scripts/ci/resolve-llvm-ref.sh "$LLVM_REF" >> "$GITHUB_OUTPUT"
-      - name: Verify release tag before building
+      - name: Check release tag before building
         if: inputs.release == true
         env:
-          GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release-tag }}
         run: bash scripts/ci/verify-release-tag.sh
 
@@ -145,8 +144,6 @@ jobs:
     needs: [linux, macos, windows]
     if: ${{ inputs.release == true }}
     runs-on: ubuntu-slim
-    permissions:
-      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -162,14 +159,23 @@ jobs:
         with:
           pattern: llvm-mlir_*.tar.zst
           path: artifacts
+      - name: Create release token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: Create GitHub release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           RELEASE_TAG: ${{ inputs.release-tag }}
           RELEASE_NOTES: ${{ inputs.release-notes }}
         run: |
-          bash scripts/ci/verify-release-tag.sh
-          gh release create "$RELEASE_TAG" --verify-tag \
+          gh auth setup-git
+          # A concurrent tag on another commit must never receive these archives.
+          git push origin "$GITHUB_SHA:refs/tags/$RELEASE_TAG"
+          gh release create "$RELEASE_TAG" --verify-tag --target "$GITHUB_SHA" \
                             artifacts/**/* \
                             --title "Portable MLIR Toolchain $RELEASE_TAG Release" \
                             --notes "$RELEASE_NOTES"

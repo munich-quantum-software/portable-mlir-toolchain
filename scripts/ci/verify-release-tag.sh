@@ -15,9 +15,12 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 set -euo pipefail
-: "${RELEASE_TAG:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_SHA:?}"
-# Require an existing annotated tag with a GitHub-verified signature on this revision.
-tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object | select(.type == "tag") | .sha')
-[[ -n "$tag_sha" ]] || { echo "Release requires a signed annotated tag" >&2; exit 1; }
-gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha" |
-  jq -e --arg sha "$GITHUB_SHA" '.verification.verified and .object.type == "commit" and .object.sha == $sha' >/dev/null
+if [[ ! "${RELEASE_TAG:?}" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]]; then
+  echo 'Expected a release tag in YYYY.MM.DD format' >&2
+  exit 1
+fi
+existing=$(git tag --list "$RELEASE_TAG")
+if [[ -n "$existing" ]]; then
+  echo "Release tag $RELEASE_TAG already exists" >&2
+  exit 1
+fi
