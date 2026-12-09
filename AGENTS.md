@@ -62,17 +62,15 @@ LLVM/MLIR.
 - Validate the changelog and workflows with `uvx prek run -a` and
   `git diff --check`. Review the PR diff for stale current-version references. A
   PR check that skips platform builds does not qualify release artifacts.
-- After the preparation PR is merged, create and push a signed annotated
-  repository tag at the merged revision before dispatching the release workflow.
-  Verify the tag and supply the intended LLVM ref, release tag, and release
-  notes to the workflow. Confirm the completed platform builds, installation
-  tests, assertion variants, and published assets before reporting a release
-  complete.
+- After the preparation PR is merged, follow the
+  [release workflow](README.md#release-provenance). Verify the published tag,
+  installation tests, both assertion variants, and release assets before
+  reporting a release complete.
 
 ## Git and pull requests
 
 - Follow the repository's gitmoji subject style. Sign commits and annotated
   tags, and verify signatures before pushing. Record AI help with `Assisted-by`,
   never an AI `Co-authored-by` trailer.
-- Assign submitted PRs to `@burgholzer` and apply appropriate existing labels.
-  Describe the change and its validation without claiming pending CI has passed.
+- Apply appropriate existing labels. Describe the change and its validation
+  without claiming pending CI has passed.

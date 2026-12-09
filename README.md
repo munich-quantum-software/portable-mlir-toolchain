@@ -80,9 +80,12 @@ for LLVM release tags and the full commit hash for other refs.
 Non-release CI builds use zstd level 15 for `.tar.zst` artifacts. Release
 workflows and local builds use level 19 by default.
 
-Before dispatching a release, create and push a signed annotated repository tag
-at the workflow revision. The workflow checks the tagged commit and GitHub's
-signature verification before building and again before publishing.
+After merging the release preparation PR, run **Build Portable MLIR Toolchain**
+on `main`. Enable `release` and supply the upstream LLVM ref, an unused
+`YYYY.MM.DD` release tag, and the release notes. Once all platform builds and
+installation tests pass, the MQT App creates a lightweight tag at the commit
+that was built and publishes the archives. An existing tag on a different commit
+is never moved.
 
 ## Validation
 
