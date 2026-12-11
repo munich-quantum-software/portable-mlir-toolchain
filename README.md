@@ -57,10 +57,16 @@ The Linux SDK includes mold, its wrapper and linker aliases, and
 macOS builds use Xcode’s Apple Clang and require C++20 support, CMake, and uv.
 Windows builds require PowerShell 7.4+, CMake, uv, and Visual Studio. They use
 Visual Studio’s bundled `clang-cl` when available and fall back to `clang-cl` on
-`PATH`. The Windows SDK bundles LLD and CI tests consumers with MSVC. Use a
-compatible MSVC runtime and toolset. `PMT_TEMP_ROOT` can select a Windows
-temporary parent directory with sufficient free space. Each invocation owns and
-removes its temporary subtree.
+`PATH`. The Windows SDK bundles LLD, and CI tests consumers with MSVC.
+`PMT_TEMP_ROOT` can select a Windows temporary parent directory with sufficient
+free space. Each invocation owns and removes its temporary subtree.
+
+When linking against a Windows SDK, use an MSVC toolset at least as recent as
+the one used to build the SDK. For example, the LLVM 23.1.7 Windows SDKs use the
+MSVC 14.52 libraries from Visual Studio 2026. To run a binary built with the
+dynamic MSVC runtime, use a Visual C++ Redistributable at least as recent as the
+newest toolset used by its components. See Microsoft's
+[C++ binary compatibility requirements](https://learn.microsoft.com/en-us/cpp/porting/binary-compat-2015-2017#restrictions-on-binary-compatibility).
 
 ## Assertion-free release builds
 
