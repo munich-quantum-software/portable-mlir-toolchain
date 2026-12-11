@@ -48,6 +48,7 @@ jobs:
         run: bash tests/test-ci.sh
       - name: Select affected platforms (including deleted and renamed paths)
         id: changes
+        shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
