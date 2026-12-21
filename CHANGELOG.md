@@ -12,7 +12,7 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ### Distribution
 
-- LLVM tag: `llvmorg-23.1.8` ([#153]) ([**@denialhaag**])
+- LLVM tag: `llvmorg-23.1.8`
 - zstd version: `1.6.0`
 - mold version: `3.0.0`
 
@@ -35,7 +35,7 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ### Distribution
 
-- LLVM tag: `llvmorg-23.1.7` ([#145]) ([**@burgholzer**])
+- LLVM tag: `llvmorg-23.1.7`
 - zstd version: `1.6.0`
 - mold version: `3.0.0`
 
@@ -43,8 +43,8 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ### Distribution
 
-- LLVM tag: `llvmorg-23.1.6` ([#135]) ([**@burgholzer**])
-- zstd version: `1.6.0` ([#133]) ([**@burgholzer**])
+- LLVM tag: `llvmorg-23.1.6`
+- zstd version: `1.6.0`
 - mold version: `3.0.0`
 
 ### Added
@@ -461,12 +461,10 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- PR links -->
 
-[#153]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/153
 [#149]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/149
 [#148]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/148
 [#147]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/147
 [#146]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/146
-[#145]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/145
 [#136]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/136
 [#135]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/135
 [#133]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/133
