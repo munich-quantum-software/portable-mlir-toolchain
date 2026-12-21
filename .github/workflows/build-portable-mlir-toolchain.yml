@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       llvm-project-ref:
-        description: "llvm-project ref or tag (e.g., llvmorg-23.1.7)"
-        default: "llvmorg-23.1.7"
+        description: "llvm-project ref or tag (e.g., llvmorg-23.1.8)"
+        default: "llvmorg-23.1.8"
         required: true
         type: string
       release:
@@ -13,7 +13,7 @@ on:
         required: true
         type: boolean
       release-tag:
-        description: "Tag for the GitHub release (e.g., 2026.12.07)"
+        description: "Tag for the GitHub release (e.g., 2026.12.21)"
         required: true
         type: string
       release-notes:
@@ -64,7 +64,7 @@ jobs:
         if: steps.changes.outputs.run-linux == 'true' || steps.changes.outputs.run-macos == 'true' || steps.changes.outputs.windows-build == 'mlir'
         env:
           GH_TOKEN: ${{ github.token }}
-          LLVM_REF: ${{ inputs.llvm-project-ref || 'llvmorg-23.1.7' }}
+          LLVM_REF: ${{ inputs.llvm-project-ref || 'llvmorg-23.1.8' }}
         run: bash scripts/ci/resolve-llvm-ref.sh "$LLVM_REF" >> "$GITHUB_OUTPUT"
       - name: Check release tag before building
         if: inputs.release == true
