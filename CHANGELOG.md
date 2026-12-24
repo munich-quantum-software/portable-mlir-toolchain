@@ -10,6 +10,8 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ### Changed
 
+- 📦 Reduce the installed size of Linux SDKs by stripping unneeded symbols from
+  mold ([#155]) ([**@denialhaag**])
 - ⬆️ Update default mold version to 3.1.0 ([#154]) ([**@denialhaag**])
 
 ## [2026.12.21]
@@ -465,6 +467,7 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- PR links -->
 
+[#155]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/155
 [#154]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/154
 [#149]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/149
 [#148]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/148

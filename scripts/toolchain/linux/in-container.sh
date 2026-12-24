@@ -27,17 +27,18 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/../common.sh"
 
 ZSTD_VERSION="${ZSTD_VERSION:-$(cat "$IO_DIR/zstd.version" 2>/dev/null || echo 1.6.0)}"
 MOLD_VERSION="${MOLD_VERSION:-$(cat "$IO_DIR/mold.version" 2>/dev/null || echo 3.1.0)}"
-NINJA_VERSION="${NINJA_VERSION:-1.13.2}"
 BUILD_TYPE="${BUILD_TYPE:-Release}"
 
 mkdir -p "$BUILD_WORKSPACE" "$IO_DIR"
 cd "$BUILD_WORKSPACE"
 
-log_step "Installing build tools (Ninja ${NINJA_VERSION})"
-uv tool install "ninja==${NINJA_VERSION}"
-log_done
-
-export PATH="$HOME/.local/bin:$PATH"
+if [[ "$STAGE" != build-mold ]]; then
+  NINJA_VERSION="${NINJA_VERSION:-1.13.2}"
+  log_step "Installing build tools (Ninja ${NINJA_VERSION})"
+  uv tool install "ninja==${NINJA_VERSION}"
+  export PATH="$HOME/.local/bin:$PATH"
+  log_done
+fi
 
 UNAME_ARCH="$(uname -m)"
 if [[ "$UNAME_ARCH" == "x86_64" ]]; then
@@ -156,7 +157,7 @@ build_mold() {
   bash "$BUILD_WORKSPACE/rustup.sh" -y --profile minimal --default-toolchain "$rust_version" --no-modify-path
   export PATH="$HOME/.cargo/bin:$PATH"
   export RUSTUP_TOOLCHAIN="$rust_version"
-  (cd "$mold_src_dir" && RUSTFLAGS="-C linker=$CC" cargo build --release --locked -j "${CMAKE_BUILD_PARALLEL_LEVEL:-4}" &&
+  (cd "$mold_src_dir" && RUSTFLAGS="-C linker=$CC" cargo build --release --locked --bin mold -j "${CMAKE_BUILD_PARALLEL_LEVEL:-4}" &&
     PREFIX="$mold_install_dir" ./install-mold.sh)
   compress_dir_to_archive "$mold_install_dir" "$IO_DIR/mold.tar.zst" "$zstd_exe"
 
@@ -228,9 +229,10 @@ build_mlir() {
     llvm_lib_dir="$mlir_install_dir/lib64"
   fi
 
-  log_step "Stripping debug symbols"
+  log_step "Stripping release binaries"
   if [[ "$BUILD_TYPE" == "Release" ]] && command -v strip >/dev/null 2>&1; then
-    find "$mlir_install_dir/bin" -type f -executable -exec strip --strip-debug {} + 2>/dev/null || true
+    strip --strip-unneeded "$mlir_install_dir/bin/mold"
+    find "$mlir_install_dir/bin" -type f -executable ! -name mold -exec strip --strip-debug {} + 2>/dev/null || true
     find "$llvm_lib_dir" -name "*.a" -exec strip --strip-debug {} + 2>/dev/null || true
   fi
   log_done
