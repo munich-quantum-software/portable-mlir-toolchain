@@ -47,7 +47,7 @@ stage builds as the calling user with a read-only checkout and a fresh directory
 under `HOST_BUILD_WORKSPACE`, `RUNNER_TEMP` in CI, or the system temporary
 directory. The build stages install PyPA’s Clang 23.1.6 in the container. Clang
 builds zstd, the native C code in mold, and LLVM/MLIR. Rust 1.100.0 compiles
-mold 3.0.0 and uses Clang as its link driver. LLVM/MLIR uses the manylinux
+mold 3.1.0 and uses Clang as its link driver. LLVM/MLIR uses the manylinux
 system C++ library and links with mold.
 
 The Linux SDK includes mold, its wrapper and linker aliases, and
