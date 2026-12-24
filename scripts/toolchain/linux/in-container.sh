@@ -26,7 +26,7 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/../common.sh"
 
 ZSTD_VERSION="${ZSTD_VERSION:-$(cat "$IO_DIR/zstd.version" 2>/dev/null || echo 1.6.0)}"
-MOLD_VERSION="${MOLD_VERSION:-$(cat "$IO_DIR/mold.version" 2>/dev/null || echo 3.0.0)}"
+MOLD_VERSION="${MOLD_VERSION:-$(cat "$IO_DIR/mold.version" 2>/dev/null || echo 3.1.0)}"
 NINJA_VERSION="${NINJA_VERSION:-1.13.2}"
 BUILD_TYPE="${BUILD_TYPE:-Release}"
 

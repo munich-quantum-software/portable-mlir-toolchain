@@ -29,8 +29,8 @@ on:
         required: false
         type: string
       mold-version:
-        description: "mold version (e.g., 3.0.0)"
-        default: "3.0.0"
+        description: "mold version (e.g., 3.1.0)"
+        default: "3.1.0"
         required: false
         type: string
 
