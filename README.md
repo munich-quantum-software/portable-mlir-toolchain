@@ -56,6 +56,9 @@ link ThinLTO objects by adding the SDK’s `bin` to `PATH` and passing
 `-fuse-ld=mold -Wl,-plugin,<sdk>/lib/LLVMgold.so`.
 
 macOS builds use Xcode’s Apple Clang and require C++20 support, CMake, and uv.
+The build script downloads mold 3.1.0 to link LLVM/MLIR and removes it after
+packaging the SDK.
+
 Windows builds require PowerShell 7.4+, CMake, uv, and Visual Studio. They use
 Visual Studio’s bundled `clang-cl` when available and fall back to `clang-cl` on
 `PATH`. The Windows SDK bundles LLD, and CI tests consumers with MSVC.

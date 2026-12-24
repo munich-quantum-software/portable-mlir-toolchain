@@ -26,6 +26,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 NINJA_VERSION="1.13.2"
+MOLD_VERSION="3.1.0"
+MOLD_SHA256="32602187f7f472116b528c996ff0f2b6ec86c0f63f2fc0aeb166e5006ac4ba30"
 BUILD_TYPE="Release"
 while getopts ":r:z:a:n:b:" opt; do
   case "$opt" in
@@ -62,6 +64,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
+mold_dir="mold-${MOLD_VERSION}-arm64-macos"
+log_step "Preparing mold v${MOLD_VERSION}"
+curl -fL --retry 5 --retry-delay 5 \
+  "https://github.com/rui314/mold/releases/download/v${MOLD_VERSION}/${mold_dir}.tar.gz" \
+  -o "$tmp_dir/mold.tar.gz"
+printf '%s  %s\n' "$MOLD_SHA256" "$tmp_dir/mold.tar.gz" | shasum -a 256 -c -
+tar -xzf "$tmp_dir/mold.tar.gz" -C "$tmp_dir"
+# Apple Clang resolves -fuse-ld=mold through the ld64.mold alias.
+[[ -x "$tmp_dir/$mold_dir/bin/ld64.mold" ]] || { echo "Error: missing ld64.mold" >&2; exit 1; }
+export PATH="$tmp_dir/$mold_dir/bin:$PATH"
+log_done
+
 initialize_llvm_source_tree "$LLVM_PROJECT_REF" "$repo_dir"
 
 log_step "Extracting zstd executable"
@@ -93,7 +107,8 @@ cmake -C "$SCRIPT_DIR/../distribution.cmake" -S "$repo_dir/llvm" -B "$build_dir"
   -DLLVM_INSTALL_UTILS=ON \
   -DLLVM_OPTIMIZED_TABLEGEN=ON \
   -DLLVM_ENABLE_WARNINGS=OFF \
-  -DLLVM_ENABLE_ZSTD=OFF
+  -DLLVM_ENABLE_ZSTD=OFF \
+  -DLLVM_USE_LINKER=mold
 log_done
 
 log_step "Build and install MLIR (${BUILD_TYPE})"
