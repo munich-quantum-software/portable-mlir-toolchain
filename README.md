@@ -50,9 +50,10 @@ builds zstd, the native C code in mold, and LLVM/MLIR. Rust 1.100.0 compiles
 mold 3.1.0 and uses Clang as its link driver. LLVM/MLIR uses the manylinux
 system C++ library and links with mold.
 
-The Linux SDK includes mold, its wrapper and linker aliases, and
-`lib/LLVMgold.so`. Clang consumers can link ThinLTO objects by adding the SDK’s
-`bin` to `PATH` and passing `-fuse-ld=mold -Wl,-plugin,<sdk>/lib/LLVMgold.so`.
+The Linux SDK includes mold, its linker aliases, and `lib/LLVMgold.so`. The
+wrapper for `mold -run` is embedded in the mold executable. Clang consumers can
+link ThinLTO objects by adding the SDK’s `bin` to `PATH` and passing
+`-fuse-ld=mold -Wl,-plugin,<sdk>/lib/LLVMgold.so`.
 
 macOS builds use Xcode’s Apple Clang and require C++20 support, CMake, and uv.
 Windows builds require PowerShell 7.4+, CMake, uv, and Visual Studio. They use

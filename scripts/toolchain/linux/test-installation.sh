@@ -64,8 +64,14 @@ log_step "Verifying key binaries"
 export PATH="$TEST_MLIR_DIR/bin:$PATH"
 mlir-opt --version
 mlir-translate --version
-"$TEST_MLIR_DIR/bin/mold" --version
-"$TEST_MLIR_DIR/bin/mold" -run gcc --version
+log_done
+
+log_step "Linking a C program through the mold wrapper"
+mold_version="$("$TEST_MLIR_DIR/bin/mold" --version)"
+printf 'int main(void) { return 0; }\n' |
+  "$TEST_MLIR_DIR/bin/mold" -run gcc -x c - -o "$TEST_BUILD_DIR/wrapper-smoke"
+llvm-readelf -p .comment "$TEST_BUILD_DIR/wrapper-smoke" | grep -F "$mold_version"
+"$TEST_BUILD_DIR/wrapper-smoke"
 log_done
 
 log_step "Linking LLVM bitcode with the installed mold plugin"
