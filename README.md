@@ -43,13 +43,19 @@ All platforms build the SDK with LLVM’s `install-distribution` target. The
 and MLIR development libraries, headers and CMake packages, all MLIR tools, and
 selected LLVM utilities. Each SDK includes the LLVM backend for its host.
 
+Linux and macOS share the [mold build](scripts/toolchain/mold.sh) and the
+[LLVM/MLIR build](scripts/toolchain/mlir.sh). On both platforms, `build-mold.sh`
+verifies the default mold 3.1.0 source archive and builds it with Rust 1.100.0.
+Pass the resulting archive to `build-mlir.sh` with `-m`. Both SDK variants
+include the linker used to build LLVM/MLIR. To use it with Clang, add the SDK’s
+`bin` to `PATH` and pass `-fuse-ld=mold`.
+
 Linux builds require Docker and run in the stock manylinux 2.28 image. Each
 stage builds as the calling user with a read-only checkout and a fresh directory
 under `HOST_BUILD_WORKSPACE`, `RUNNER_TEMP` in CI, or the system temporary
 directory. The build stages install PyPA’s Clang 23.1.6 in the container. Clang
-builds zstd, the native C code in mold, and LLVM/MLIR. Rust 1.100.0 compiles
-mold 3.1.0 and uses Clang as its link driver. LLVM/MLIR uses the manylinux
-system C++ library and links with mold.
+builds zstd, the native C code in mold, and LLVM/MLIR. Rust uses Clang as its
+link driver. LLVM/MLIR uses the manylinux system C++ library.
 
 The Linux SDK includes mold, its linker aliases, and `lib/LLVMgold.so`. The
 wrapper for `mold -run` is embedded in the mold executable. Clang consumers can
@@ -57,11 +63,7 @@ link ThinLTO objects by adding the SDK’s `bin` to `PATH` and passing
 `-fuse-ld=mold -Wl,-plugin,<sdk>/lib/LLVMgold.so`.
 
 macOS builds use Xcode’s Apple Clang and require C++20 support, CMake, uv, and
-rustup. `build-mold.sh` uses Rust 1.100.0 to build mold 3.1.0 from source. Pass
-the resulting archive to `build-mlir.sh` with `-m`. Both SDK variants include
-the same mold installation used to link LLVM/MLIR. To link with mold, add the
-SDK’s `bin` to `PATH` and pass `-fuse-ld=mold` to Apple Clang, which looks for
-the `ld64.mold` alias.
+rustup. Apple Clang selects mold through the SDK’s `ld64.mold` alias.
 
 Windows builds require PowerShell 7.4+, CMake, uv, and Visual Studio. They use
 Visual Studio’s bundled `clang-cl` when available and fall back to `clang-cl` on
