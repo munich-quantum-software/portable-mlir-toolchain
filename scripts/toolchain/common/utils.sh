@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Copyright (c) 2025 - 2026 Munich Quantum Software Company GmbH
 # Copyright (c) 2025 - 2026 Chair for Design Automation, TUM
 # All rights reserved.

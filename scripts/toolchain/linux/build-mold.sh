@@ -23,9 +23,11 @@ source "$SCRIPT_DIR/common.sh"
 source "$SCRIPT_DIR/../common/mold.sh"
 
 parse_mold_args "$@"
-io_dir="$(mktemp -d)"
-trap 'rm -rf "$io_dir"' EXIT
-echo "$MOLD_VERSION" > "$io_dir/mold.version"
-extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$io_dir" >/dev/null
-run_manylinux_stage "build-mold" "$io_dir"
-cp "$io_dir/mold.tar.zst" "$MOLD_ARCHIVE_PATH"
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir" >/dev/null
+echo "$MOLD_VERSION" > "$tmp_dir/mold.version"
+
+run_manylinux_stage "build-mold" "$tmp_dir"
+cp "$tmp_dir/mold.tar.zst" "$MOLD_ARCHIVE_PATH"

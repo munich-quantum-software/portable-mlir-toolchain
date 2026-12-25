@@ -23,8 +23,10 @@ source "$SCRIPT_DIR/common.sh"
 source "$SCRIPT_DIR/../common/mlir.sh"
 
 parse_mlir_args test linux "$@"
-io_dir="$(mktemp -d)"
-trap 'rm -rf "$io_dir"' EXIT
-cp "$ZSTD_ARCHIVE_PATH" "$io_dir/zstd.tar.gz"
-cp "$MLIR_ARCHIVE_PATH" "$io_dir/mlir.tar.zst"
-run_manylinux_stage test-installation "$io_dir" "" "$BUILD_TYPE"
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+cp "$ZSTD_ARCHIVE_PATH" "$tmp_dir/zstd.tar.gz"
+cp "$MLIR_ARCHIVE_PATH" "$tmp_dir/mlir.tar.zst"
+
+run_manylinux_stage "test-installation" "$tmp_dir" "" "$BUILD_TYPE"

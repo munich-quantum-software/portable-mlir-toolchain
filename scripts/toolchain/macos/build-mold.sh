@@ -23,7 +23,9 @@ source "$SCRIPT_DIR/common.sh"
 source "$SCRIPT_DIR/../common/mold.sh"
 
 parse_mold_args "$@"
+
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
-extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir/zstd-bin" >/dev/null
-build_mold "$MOLD_VERSION" "$tmp_dir" "$tmp_dir/zstd-bin/zstd" "$MOLD_ARCHIVE_PATH"
+extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir" >/dev/null
+
+build_mold "$MOLD_VERSION" "$tmp_dir" "$tmp_dir/zstd" "$MOLD_ARCHIVE_PATH"

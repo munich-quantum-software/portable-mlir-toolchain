@@ -27,9 +27,9 @@ ensure_ninja "$NINJA_VERSION"
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
-extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir/zstd-bin" >/dev/null
+extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir" >/dev/null
 
-build_mlir "$tmp_dir" "$tmp_dir/zstd-bin/zstd" "$MOLD_ARCHIVE_PATH" "$MLIR_ARCHIVE_PATH" \
+build_mlir "$tmp_dir" "$tmp_dir/zstd" "$MOLD_ARCHIVE_PATH" "$MLIR_ARCHIVE_PATH" \
   -DCMAKE_C_COMPILER="$(xcrun --find clang)" \
   -DCMAKE_CXX_COMPILER="$(xcrun --find clang++)" \
   -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \

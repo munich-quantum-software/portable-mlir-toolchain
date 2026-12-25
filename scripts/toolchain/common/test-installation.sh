@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 # shellcheck source=./utils.sh
 source "$SCRIPT_DIR/utils.sh"
 # shellcheck source=./mlir.sh
@@ -25,12 +25,14 @@ source "$SCRIPT_DIR/mlir.sh"
 ZSTD_ARCHIVE_PATH="$1"
 MLIR_ARCHIVE_PATH="$2"
 BUILD_TYPE="$3"
+
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 TEST_MLIR_DIR="$tmp_dir/sdk"
 TEST_BUILD_DIR="$tmp_dir/build"
-mkdir -p "$TEST_BUILD_DIR"
 ZSTD_EXE_PATH="$tmp_dir/zstd-bin/zstd"
+
+mkdir -p "$TEST_BUILD_DIR"
 extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir/zstd-bin" >/dev/null
 decompress_archive_to_dir "$MLIR_ARCHIVE_PATH" "$TEST_MLIR_DIR" "$ZSTD_EXE_PATH"
 

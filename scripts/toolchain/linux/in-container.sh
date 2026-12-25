@@ -22,12 +22,13 @@ set -euo pipefail
 : "${IO_DIR:?IO_DIR not set}"
 : "${BUILD_WORKSPACE:=/build}"
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 # shellcheck source=../common/utils.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common/utils.sh"
+source "$SCRIPT_DIR/../common/utils.sh"
 # shellcheck source=../common/mold.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common/mold.sh"
+source "$SCRIPT_DIR/../common/mold.sh"
 # shellcheck source=../common/mlir.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common/mlir.sh"
+source "$SCRIPT_DIR/../common/mlir.sh"
 
 ZSTD_VERSION="${ZSTD_VERSION:-$(cat "$IO_DIR/zstd.version" 2>/dev/null || echo 1.6.0)}"
 MOLD_VERSION="${MOLD_VERSION:-$(cat "$IO_DIR/mold.version" 2>/dev/null || echo "$DEFAULT_MOLD_VERSION")}"
@@ -96,7 +97,7 @@ build_zstd() {
 
 case "$STAGE" in
   test-installation)
-    bash /work/scripts/toolchain/common/test-installation.sh \
+    bash "$SCRIPT_DIR/../common/test-installation.sh" \
       "$IO_DIR/zstd.tar.gz" "$IO_DIR/mlir.tar.zst" "$BUILD_TYPE"
     ;;
   build-zstd)
@@ -106,12 +107,15 @@ case "$STAGE" in
     # Bootstrap rustup inside manylinux to keep the SDK's glibc baseline.
     curl -fL --retry 5 --retry-delay 5 https://sh.rustup.rs -o "$BUILD_WORKSPACE/rustup.sh"
     bash "$BUILD_WORKSPACE/rustup.sh" -y --default-toolchain none --no-modify-path
+
     export PATH="$HOME/.cargo/bin:$PATH"
     export RUSTFLAGS="-C linker=$CC"
+
     build_mold "$MOLD_VERSION" "$BUILD_WORKSPACE" "$IO_DIR/zstd" "$IO_DIR/mold.tar.zst"
     ;;
   build-mlir)
     : "${LLVM_PROJECT_REF:?LLVM_PROJECT_REF not set}"
+
     build_mlir "$BUILD_WORKSPACE" "$IO_DIR/zstd" "$IO_DIR/mold.tar.zst" "$IO_DIR/mlir.tar.zst" \
       -DCMAKE_EXE_LINKER_FLAGS_RELEASE="-Wl,--icf=safe" \
       -DLLVM_TARGETS_TO_BUILD="$HOST_TARGET" \

@@ -16,6 +16,9 @@
 
 set -euo pipefail
 
+# shellcheck source=../common/utils.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/../common/utils.sh"
+
 export MACOSX_DEPLOYMENT_TARGET=13.3
 
 case "$(uname -m)" in
@@ -25,9 +28,6 @@ case "$(uname -m)" in
     exit 1
     ;;
 esac
-
-# shellcheck source=../common/utils.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common/utils.sh"
 
 ensure_ninja() {
   local version="${1:-1.13.2}"

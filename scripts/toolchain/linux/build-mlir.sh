@@ -23,9 +23,11 @@ source "$SCRIPT_DIR/common.sh"
 source "$SCRIPT_DIR/../common/mlir.sh"
 
 parse_mlir_args build linux "$@"
-io_dir="$(mktemp -d)"
-trap 'rm -rf "$io_dir"' EXIT
-extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$io_dir" >/dev/null
-cp "$MOLD_ARCHIVE_PATH" "$io_dir/mold.tar.zst"
-run_manylinux_stage "build-mlir" "$io_dir" "$LLVM_PROJECT_REF" "$BUILD_TYPE"
-cp "$io_dir/mlir.tar.zst" "$MLIR_ARCHIVE_PATH"
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir" >/dev/null
+cp "$MOLD_ARCHIVE_PATH" "$tmp_dir/mold.tar.zst"
+
+run_manylinux_stage "build-mlir" "$tmp_dir" "$LLVM_PROJECT_REF" "$BUILD_TYPE"
+cp "$tmp_dir/mlir.tar.zst" "$MLIR_ARCHIVE_PATH"
