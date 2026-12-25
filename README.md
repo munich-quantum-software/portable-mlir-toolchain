@@ -31,7 +31,8 @@ If desired, you can run the staged build scripts directly. Refer to
 - `scripts/toolchain/linux/build-zstd.sh`,
   `scripts/toolchain/linux/build-mold.sh`, and
   `scripts/toolchain/linux/build-mlir.sh` for Linux,
-- `scripts/toolchain/macos/build-zstd.sh` and
+- `scripts/toolchain/macos/build-zstd.sh`,
+  `scripts/toolchain/macos/build-mold.sh`, and
   `scripts/toolchain/macos/build-mlir.sh` for macOS, and
 - `scripts/toolchain/windows/build-zstd.ps1`,
   `scripts/toolchain/windows/build-lld.ps1`, and
@@ -55,9 +56,12 @@ wrapper for `mold -run` is embedded in the mold executable. Clang consumers can
 link ThinLTO objects by adding the SDK’s `bin` to `PATH` and passing
 `-fuse-ld=mold -Wl,-plugin,<sdk>/lib/LLVMgold.so`.
 
-macOS builds use Xcode’s Apple Clang and require C++20 support, CMake, and uv.
-The build script downloads mold 3.1.0 to link LLVM/MLIR and removes it after
-packaging the SDK.
+macOS builds use Xcode’s Apple Clang and require C++20 support, CMake, uv, and
+rustup. `build-mold.sh` uses Rust 1.100.0 to build mold 3.1.0 from source. Pass
+the resulting archive to `build-mlir.sh` with `-m`. Both SDK variants include
+the same mold installation used to link LLVM/MLIR. To link with mold, add the
+SDK’s `bin` to `PATH` and pass `-fuse-ld=mold` to Apple Clang, which looks for
+the `ld64.mold` alias.
 
 Windows builds require PowerShell 7.4+, CMake, uv, and Visual Studio. They use
 Visual Studio’s bundled `clang-cl` when available and fall back to `clang-cl` on

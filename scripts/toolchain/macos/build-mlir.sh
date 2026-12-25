@@ -17,7 +17,7 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 -r <llvm_project_ref> -z <zstd_archive_path> -a <mlir_archive_path> [-n <ninja_version>] [-b <Release|Debug>]"
+  echo "Usage: $0 -r <llvm_project_ref> -z <zstd_archive_path> -m <mold_archive_path> -a <mlir_archive_path> [-n <ninja_version>] [-b <Release|Debug>]"
   exit 1
 }
 
@@ -26,13 +26,12 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
 NINJA_VERSION="1.13.2"
-MOLD_VERSION="3.1.0"
-MOLD_SHA256="32602187f7f472116b528c996ff0f2b6ec86c0f63f2fc0aeb166e5006ac4ba30"
 BUILD_TYPE="Release"
-while getopts ":r:z:a:n:b:" opt; do
+while getopts ":r:z:m:a:n:b:" opt; do
   case "$opt" in
     r) LLVM_PROJECT_REF="$OPTARG" ;;
     z) ZSTD_ARCHIVE_PATH="$OPTARG" ;;
+    m) MOLD_ARCHIVE_PATH="$OPTARG" ;;
     a) MLIR_ARCHIVE_PATH="$OPTARG" ;;
     n) NINJA_VERSION="$OPTARG" ;;
     b) BUILD_TYPE="$OPTARG" ;;
@@ -40,18 +39,23 @@ while getopts ":r:z:a:n:b:" opt; do
   esac
 done
 
-[[ -z "${LLVM_PROJECT_REF:-}" || -z "${ZSTD_ARCHIVE_PATH:-}" || -z "${MLIR_ARCHIVE_PATH:-}" ]] && usage
+[[ -z "${LLVM_PROJECT_REF:-}" || -z "${ZSTD_ARCHIVE_PATH:-}" || -z "${MOLD_ARCHIVE_PATH:-}" || -z "${MLIR_ARCHIVE_PATH:-}" ]] && usage
 [[ "$BUILD_TYPE" != "Release" && "$BUILD_TYPE" != "Debug" ]] && { echo "Error: build type must be Release or Debug" >&2; exit 1; }
 
-ensure_ninja "$NINJA_VERSION"
-
 ZSTD_ARCHIVE_PATH="$(resolve_abs_path "$ZSTD_ARCHIVE_PATH")"
+MOLD_ARCHIVE_PATH="$(resolve_abs_path "$MOLD_ARCHIVE_PATH")"
 MLIR_ARCHIVE_PATH="$(resolve_abs_path "$MLIR_ARCHIVE_PATH")"
 
 if [[ ! -f "$ZSTD_ARCHIVE_PATH" ]]; then
   echo "Error: zstd archive not found at $ZSTD_ARCHIVE_PATH" >&2
   exit 1
 fi
+if [[ ! -f "$MOLD_ARCHIVE_PATH" ]]; then
+  echo "Error: mold archive not found at $MOLD_ARCHIVE_PATH" >&2
+  exit 1
+fi
+
+ensure_ninja "$NINJA_VERSION"
 
 tmp_dir="$(mktemp -d)"
 repo_dir="$tmp_dir/llvm-project"
@@ -64,24 +68,17 @@ cleanup() {
 }
 trap cleanup EXIT
 
-mold_dir="mold-${MOLD_VERSION}-arm64-macos"
-log_step "Preparing mold v${MOLD_VERSION}"
-curl -fL --retry 5 --retry-delay 5 \
-  "https://github.com/rui314/mold/releases/download/v${MOLD_VERSION}/${mold_dir}.tar.gz" \
-  -o "$tmp_dir/mold.tar.gz"
-printf '%s  %s\n' "$MOLD_SHA256" "$tmp_dir/mold.tar.gz" | shasum -a 256 -c -
-tar -xzf "$tmp_dir/mold.tar.gz" -C "$tmp_dir"
-# Apple Clang resolves -fuse-ld=mold through the ld64.mold alias.
-[[ -x "$tmp_dir/$mold_dir/bin/ld64.mold" ]] || { echo "Error: missing ld64.mold" >&2; exit 1; }
-export PATH="$tmp_dir/$mold_dir/bin:$PATH"
-log_done
-
-initialize_llvm_source_tree "$LLVM_PROJECT_REF" "$repo_dir"
-
 log_step "Extracting zstd executable"
 extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$zstd_dir" >/dev/null
 ZSTD_EXE_PATH="$zstd_dir/zstd"
 log_done
+
+# Link with the same mold installation that ships in the SDK.
+decompress_archive_to_dir "$MOLD_ARCHIVE_PATH" "$install_dir" "$ZSTD_EXE_PATH"
+[[ -x "$install_dir/bin/ld64.mold" ]] || { echo "Error: missing ld64.mold" >&2; exit 1; }
+export PATH="$install_dir/bin:$PATH"
+
+initialize_llvm_source_tree "$LLVM_PROJECT_REF" "$repo_dir"
 
 log_step "CMake configure MLIR (${BUILD_TYPE})"
 cmake -C "$SCRIPT_DIR/../distribution.cmake" -S "$repo_dir/llvm" -B "$build_dir" -G Ninja \
@@ -115,9 +112,10 @@ log_step "Build and install MLIR (${BUILD_TYPE})"
 cmake --build "$build_dir" --target install-distribution --config "$BUILD_TYPE"
 log_done
 
-log_step "Stripping debug symbols"
+log_step "Stripping release binaries"
 if [[ "$BUILD_TYPE" == "Release" ]] && command -v strip >/dev/null 2>&1; then
-  find "$install_dir/bin" -type f -perm -111 -exec strip -S {} + 2>/dev/null || true
+  strip -x "$install_dir/bin/mold"
+  find "$install_dir/bin" -type f -perm -111 ! -name mold -exec strip -S {} + 2>/dev/null || true
   find "$install_dir/lib" -name "*.a" -exec strip -S {} + 2>/dev/null || true
 fi
 log_done

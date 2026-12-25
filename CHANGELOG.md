@@ -10,6 +10,8 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ### Changed
 
+- 🍎 Link LLVM/MLIR with mold and bundle the linker in both macOS SDK variants
+  ([#156]) ([**@denialhaag**])
 - 📦 Reduce the installed size of Linux SDKs by stripping unneeded symbols from
   mold ([#155]) ([**@denialhaag**])
 - ⬆️ Update default mold version to 3.1.0 ([#154]) ([**@denialhaag**])
@@ -467,6 +469,7 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- PR links -->
 
+[#156]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/156
 [#155]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/155
 [#154]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/154
 [#149]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/149
