@@ -1,0 +1,77 @@
+name: Build mold
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: "Artifact target triple for the selected native runner"
+        required: true
+        type: string
+      runs-on:
+        description: "GitHub runner label (e.g., ubuntu-26.04 or macos-26)"
+        required: true
+        type: string
+      zstd-compression-level:
+        description: "Compression level for .tar.zst artifacts"
+        required: true
+        type: number
+      zstd-version:
+        description: "Version of the zstd artifact to download"
+        required: true
+        type: string
+      mold-version:
+        description: "Version of mold to build"
+        required: true
+        type: string
+    outputs:
+      archive-name:
+        description: "Name of the packaged mold artifact"
+        value: ${{ jobs.build-mold.outputs.archive-name }}
+
+permissions:
+  contents: read
+
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
+  ZSTD_COMPRESSION_LEVEL: ${{ inputs.zstd-compression-level }}
+  ZSTD_ARCHIVE_PATH: zstd-${{ inputs.zstd-version }}_${{ inputs.target }}.tar.gz
+
+jobs:
+  build-mold:
+    runs-on: ${{ inputs.runs-on }}
+    name: "${{ inputs.runs-on }}: Build mold"
+    outputs:
+      archive-name: ${{ steps.build.outputs.archive-name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download zstd executable
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ env.ZSTD_ARCHIVE_PATH }}
+          skip-decompress: true
+      - name: Build mold
+        id: build
+        env:
+          TARGET: ${{ inputs.target }}
+          MOLD_VERSION: ${{ inputs.mold-version }}
+        run: |
+          case "$RUNNER_OS" in
+            Linux) platform=linux ;;
+            macOS) platform=macos ;;
+            *) exit 1 ;;
+          esac
+
+          archive="mold-${MOLD_VERSION}_${TARGET}.tar.zst"
+          bash "scripts/toolchain/${platform}/build-mold.sh" \
+            -z "$ZSTD_ARCHIVE_PATH" \
+            -a "$archive" \
+            -v "$MOLD_VERSION"
+          echo "archive-name=$archive" >> "$GITHUB_OUTPUT"
+      - name: Upload mold installation
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.build.outputs.archive-name }}
+          if-no-files-found: error
+          archive: false

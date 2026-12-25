@@ -24,9 +24,12 @@ check_paths() {
   [[ "$actual" == "$expected" ]] || { echo "Wrong platform selection: $actual" >&2; exit 1; }
 }
 all=$'run-linux=true\nrun-macos=true\nwindows-build=mlir'
-check_paths "$all" scripts/toolchain/common.sh
+check_paths "$all" scripts/toolchain/distribution.cmake
 check_paths "$all" tests/integration/main.cpp
 check_paths "$all" .github/workflows/build-portable-mlir-toolchain.yml
+for path in scripts/toolchain/common/{utils,mold,mlir,test-installation}.sh .github/workflows/build-mold.yml; do
+  check_paths $'run-linux=true\nrun-macos=true\nwindows-build=none' "$path"
+done
 check_paths $'run-linux=true\nrun-macos=false\nwindows-build=none' .github/workflows/build-mlir-linux-runner.yml
 check_paths $'run-linux=false\nrun-macos=true\nwindows-build=mlir' scripts/toolchain/macos/deleted.sh scripts/toolchain/windows/new.ps1 tests/test-windows.ps1
 check_paths $'run-linux=false\nrun-macos=false\nwindows-build=none' README.md tests/test-ci.sh scripts/ci/changed-platforms.sh scripts/ci/check-release-tag.sh
@@ -107,6 +110,25 @@ env -u HOST_BUILD_WORKSPACE RUNNER_TEMP="$tmp/runner" TMPDIR="$tmp" \
   bash scripts/toolchain/linux/build-zstd.sh -a "$tmp/runner.tar.gz"
 [[ "$(tail -n 1 "$WORKSPACE_LOG")" == "$tmp/runner/"* ]]
 [[ -z "$(ls -A "$tmp/runner")" ]]
+
+# The SDK must supply the linker alias selected by the host compiler.
+check_mold_alias() (
+  local OSTYPE="$1" alias="$2" sdk="$tmp/$1"
+  source scripts/toolchain/common/mlir.sh
+  mkdir -p "$sdk/bin"
+  touch "$sdk/bin/mold"
+  chmod +x "$sdk/bin/mold"
+  ln -s mold "$sdk/bin/$alias"
+  use_sdk_mold "$sdk"
+  [[ "$(command -v mold)" == "$sdk/bin/mold" ]]
+  ln -sf other "$sdk/bin/$alias"
+  if (use_sdk_mold "$sdk"); then
+    echo "Accepted a broken $alias alias" >&2
+    exit 1
+  fi
+)
+check_mold_alias linux-gnu ld.mold
+check_mold_alias darwin ld64.mold
 
 # Tool versions nested under LC_BUILD_VERSION must not be read as OS versions.
 checker=scripts/toolchain/macos/check-deployment-target.awk

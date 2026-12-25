@@ -16,14 +16,14 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
+# shellcheck source=./common.sh
+source "$SCRIPT_DIR/common.sh"
+
 usage() {
   echo "Usage: $0 -a <zstd_archive_path> [-v <zstd_version>]"
   exit 1
 }
-
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
-# shellcheck source=./common.sh
-source "$SCRIPT_DIR/common.sh"
 
 ZSTD_VERSION="1.6.0"
 while getopts ":a:v:" opt; do
@@ -35,17 +35,12 @@ while getopts ":a:v:" opt; do
 done
 
 [[ -z "${ZSTD_ARCHIVE_PATH:-}" ]] && usage
-
 ZSTD_ARCHIVE_PATH="$(resolve_abs_path "$ZSTD_ARCHIVE_PATH")"
 mkdir -p "$(dirname "$ZSTD_ARCHIVE_PATH")"
 
-io_dir="$(mktemp -d)"
-cleanup() {
-  rm -rf "$io_dir"
-}
-trap cleanup EXIT
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+echo "$ZSTD_VERSION" > "$tmp_dir/zstd.version"
 
-echo "$ZSTD_VERSION" > "$io_dir/zstd.version"
-run_manylinux_stage "build-zstd" "$io_dir"
-
-tar -C "$io_dir" -czf "$ZSTD_ARCHIVE_PATH" zstd
+run_manylinux_stage "build-zstd" "$tmp_dir"
+tar -C "$tmp_dir" -czf "$ZSTD_ARCHIVE_PATH" zstd

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Copyright (c) 2025 - 2026 Munich Quantum Software Company GmbH
 # Copyright (c) 2025 - 2026 Chair for Design Automation, TUM
 # All rights reserved.
@@ -14,10 +14,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-# ---------------------------------------------------------------------------
-# Shared logging helpers
-# ---------------------------------------------------------------------------
 _STEP_START=0
+
 log_step() {
   local msg="$*"
   _STEP_START=$(date +%s)
@@ -27,6 +25,7 @@ log_step() {
   echo "     $(date '+%Y-%m-%d %H:%M:%S %Z')"
   echo "════════════════════════════════════════════════════════════════"
 }
+
 log_done() {
   local elapsed=$(( $(date +%s) - _STEP_START ))
   echo "────────────────────────────────────────────────────────────────"
@@ -51,4 +50,30 @@ extract_zstd_executable() {
   chmod +x "$destination_dir/zstd"
   printf '%s\n' "$destination_dir/zstd"
 }
-# ---------------------------------------------------------------------------
+
+compress_dir_to_archive() {
+  local source_dir="$1"
+  local archive_path="$2"
+  local zstd_exe="$3"
+
+  mkdir -p "$(dirname "$archive_path")"
+  rm -f "$archive_path"
+
+  local level="${ZSTD_COMPRESSION_LEVEL:-19}"
+  log_step "Compressing $source_dir to $archive_path (zstd level $level)"
+  tar -C "$source_dir" -cf - . | "$zstd_exe" "-$level" --long=31 --threads=0 -f -o "$archive_path" -
+  log_done
+}
+
+decompress_archive_to_dir() {
+  local archive_path="$1"
+  local destination_dir="$2"
+  local zstd_exe="$3"
+
+  rm -rf "$destination_dir"
+  mkdir -p "$destination_dir"
+
+  log_step "Decompressing $archive_path"
+  "$zstd_exe" -d --long=31 "$archive_path" -c | tar -xf - -C "$destination_dir"
+  log_done
+}

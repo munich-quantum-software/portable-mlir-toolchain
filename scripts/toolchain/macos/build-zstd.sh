@@ -16,14 +16,14 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
+# shellcheck source=./common.sh
+source "$SCRIPT_DIR/common.sh"
+
 usage() {
   echo "Usage: $0 -a <zstd_archive_path> [-v <zstd_version>] [-n <ninja_version>]"
   exit 1
 }
-
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
-# shellcheck source=./common.sh
-source "$SCRIPT_DIR/common.sh"
 
 ZSTD_VERSION="1.6.0"
 NINJA_VERSION="1.13.2"
@@ -37,26 +37,22 @@ while getopts ":a:v:n:" opt; do
 done
 
 [[ -z "${ZSTD_ARCHIVE_PATH:-}" ]] && usage
-
-ensure_ninja "$NINJA_VERSION"
-
 ZSTD_ARCHIVE_PATH="$(resolve_abs_path "$ZSTD_ARCHIVE_PATH")"
 mkdir -p "$(dirname "$ZSTD_ARCHIVE_PATH")"
+ensure_ninja "$NINJA_VERSION"
 
 tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
 install_dir="$tmp_dir/install"
 zstd_tarball="$tmp_dir/zstd-${ZSTD_VERSION}.tar.gz"
 zstd_src_dir="$tmp_dir/zstd-${ZSTD_VERSION}"
 
-cleanup() {
-  rm -rf "$tmp_dir"
-}
-trap cleanup EXIT
-
 log_step "Building zstd v${ZSTD_VERSION}"
-curl -fL --retry 5 --retry-delay 5 "https://github.com/meta/zstd/releases/download/v${ZSTD_VERSION}/zstd-${ZSTD_VERSION}.tar.gz" -o "$zstd_tarball"
-
+curl -fL --retry 5 --retry-delay 5 \
+  "https://github.com/meta/zstd/releases/download/v${ZSTD_VERSION}/zstd-${ZSTD_VERSION}.tar.gz" \
+  -o "$zstd_tarball"
 tar -xzf "$zstd_tarball" -C "$tmp_dir"
+
 cmake -S "$zstd_src_dir/build/cmake" -B "$zstd_src_dir/build_cmake" -G Ninja \
   -DCMAKE_C_COMPILER="$(xcrun --find clang)" \
   -DCMAKE_CXX_COMPILER="$(xcrun --find clang++)" \
@@ -65,7 +61,7 @@ cmake -S "$zstd_src_dir/build/cmake" -B "$zstd_src_dir/build_cmake" -G Ninja \
   -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET" \
   -DZSTD_BUILD_STATIC=ON \
   -DZSTD_BUILD_SHARED=OFF
-
 cmake --build "$zstd_src_dir/build_cmake" --target install --config Release
+
 tar -C "$install_dir/bin" -czf "$ZSTD_ARCHIVE_PATH" zstd
 log_done

@@ -16,8 +16,8 @@
 
 set -euo pipefail
 
-# shellcheck source=../common.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common.sh"
+# shellcheck source=../common/utils.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/../common/utils.sh"
 
 manylinux_image_for_host() {
   local arch
@@ -36,7 +36,7 @@ repo_root_from_script_dir() {
 
 run_manylinux_stage() (
   local stage="$1"
-  local io_dir="$2"
+  local tmp_dir="$2"
   local llvm_project_ref="${3:-}"
   local build_type="${4:-Release}"
 
@@ -46,7 +46,7 @@ run_manylinux_stage() (
   in_container_script="/work${script_dir#"${root_dir}"}/in-container.sh"
   base_image="$(manylinux_image_for_host)"
 
-  mkdir -p "$io_dir"
+  mkdir -p "$tmp_dir"
 
   local env_args=(
     -e STAGE="$stage"
@@ -71,7 +71,7 @@ run_manylinux_stage() (
 
   docker run --rm \
     -v "$root_dir":/work:ro \
-    -v "$io_dir":/io:rw \
+    -v "$tmp_dir":/io:rw \
     -v "$host_build_workspace":/build:rw \
     "${env_args[@]}" \
     "$base_image" \

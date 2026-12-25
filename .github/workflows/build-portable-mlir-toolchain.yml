@@ -57,7 +57,7 @@ jobs:
           if [[ "$EVENT_NAME" == pull_request ]]; then
             git diff --no-renames --name-only -z "$BASE_SHA...$HEAD_SHA"
           else
-            printf 'scripts/toolchain/common.sh\0'
+            printf 'scripts/toolchain/distribution.cmake\0'
           fi | bash scripts/ci/changed-platforms.sh >> "$GITHUB_OUTPUT"
       - name: Resolve LLVM source once
         id: source

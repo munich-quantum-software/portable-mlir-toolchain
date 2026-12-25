@@ -16,44 +16,18 @@
 
 set -euo pipefail
 
-usage() {
-  echo "Usage: $0 -z <zstd_archive_path> -a <mold_archive_path> [-v <mold_version>]"
-  exit 1
-}
-
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 # shellcheck source=./common.sh
 source "$SCRIPT_DIR/common.sh"
+# shellcheck source=../common/mold.sh
+source "$SCRIPT_DIR/../common/mold.sh"
 
-MOLD_VERSION="3.1.0"
-while getopts ":z:a:v:" opt; do
-  case "$opt" in
-    z) ZSTD_ARCHIVE_PATH="$OPTARG" ;;
-    a) MOLD_ARCHIVE_PATH="$OPTARG" ;;
-    v) MOLD_VERSION="$OPTARG" ;;
-    *) usage ;;
-  esac
-done
+parse_mold_args "$@"
 
-[[ -z "${ZSTD_ARCHIVE_PATH:-}" || -z "${MOLD_ARCHIVE_PATH:-}" ]] && usage
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$tmp_dir" >/dev/null
+echo "$MOLD_VERSION" > "$tmp_dir/mold.version"
 
-ZSTD_ARCHIVE_PATH="$(resolve_abs_path "$ZSTD_ARCHIVE_PATH")"
-MOLD_ARCHIVE_PATH="$(resolve_abs_path "$MOLD_ARCHIVE_PATH")"
-
-mkdir -p "$(dirname "$MOLD_ARCHIVE_PATH")"
-
-io_dir="$(mktemp -d)"
-zstd_dir="$(mktemp -d)"
-cleanup() {
-  rm -rf "$io_dir" "$zstd_dir"
-}
-trap cleanup EXIT
-
-echo "$MOLD_VERSION" > "$io_dir/mold.version"
-
-extract_zstd_executable "$ZSTD_ARCHIVE_PATH" "$zstd_dir" >/dev/null
-cp "$zstd_dir/zstd" "$io_dir/zstd"
-
-run_manylinux_stage "build-mold" "$io_dir"
-
-cp "$io_dir/mold.tar.zst" "$MOLD_ARCHIVE_PATH"
+run_manylinux_stage "build-mold" "$tmp_dir"
+cp "$tmp_dir/mold.tar.zst" "$MOLD_ARCHIVE_PATH"
