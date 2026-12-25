@@ -26,8 +26,8 @@ case "$(uname -m)" in
     ;;
 esac
 
-# shellcheck source=../common.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common.sh"
+# shellcheck source=../common/utils.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/../common/utils.sh"
 
 ensure_ninja() {
   local version="${1:-1.13.2}"

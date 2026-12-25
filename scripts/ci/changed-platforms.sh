@@ -20,7 +20,7 @@ while IFS= read -r -d '' path; do
   case "$path" in
     tests/test-ci.sh|scripts/ci/changed-platforms.sh|scripts/ci/check-release-tag.sh) ;;
     tests/test-windows.ps1) windows=${windows:-zstd} ;;
-    scripts/toolchain/mold.sh|scripts/toolchain/mlir.sh|scripts/toolchain/test-installation.sh|.github/workflows/build-mold.yml)
+    scripts/toolchain/common/*|.github/workflows/build-mold.yml)
       linux=true macos=true ;;
     scripts/toolchain/linux/*|.github/workflows/build-mlir-linux*) linux=true ;;
     scripts/toolchain/macos/*|.github/workflows/build-mlir-macos*) macos=true ;;

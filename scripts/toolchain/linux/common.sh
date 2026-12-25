@@ -16,8 +16,8 @@
 
 set -euo pipefail
 
-# shellcheck source=../common.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common.sh"
+# shellcheck source=../common/utils.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/../common/utils.sh"
 
 manylinux_image_for_host() {
   local arch

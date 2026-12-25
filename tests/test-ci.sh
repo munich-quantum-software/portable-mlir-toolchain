@@ -24,10 +24,10 @@ check_paths() {
   [[ "$actual" == "$expected" ]] || { echo "Wrong platform selection: $actual" >&2; exit 1; }
 }
 all=$'run-linux=true\nrun-macos=true\nwindows-build=mlir'
-check_paths "$all" scripts/toolchain/common.sh
+check_paths "$all" scripts/toolchain/distribution.cmake
 check_paths "$all" tests/integration/main.cpp
 check_paths "$all" .github/workflows/build-portable-mlir-toolchain.yml
-for path in scripts/toolchain/{mold,mlir,test-installation}.sh .github/workflows/build-mold.yml; do
+for path in scripts/toolchain/common/{utils,mold,mlir,test-installation}.sh .github/workflows/build-mold.yml; do
   check_paths $'run-linux=true\nrun-macos=true\nwindows-build=none' "$path"
 done
 check_paths $'run-linux=true\nrun-macos=false\nwindows-build=none' .github/workflows/build-mlir-linux-runner.yml
@@ -114,7 +114,7 @@ env -u HOST_BUILD_WORKSPACE RUNNER_TEMP="$tmp/runner" TMPDIR="$tmp" \
 # The SDK must supply the linker alias selected by the host compiler.
 check_mold_alias() (
   local OSTYPE="$1" alias="$2" sdk="$tmp/$1"
-  source scripts/toolchain/mlir.sh
+  source scripts/toolchain/common/mlir.sh
   mkdir -p "$sdk/bin"
   touch "$sdk/bin/mold"
   chmod +x "$sdk/bin/mold"

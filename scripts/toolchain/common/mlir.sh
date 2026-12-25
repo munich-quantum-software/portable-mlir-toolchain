@@ -118,7 +118,7 @@ build_mlir() {
   download_llvm_source "$LLVM_PROJECT_REF" "$repo_dir"
 
   log_step "CMake configure MLIR ($BUILD_TYPE)"
-  cmake -C "$script_dir/distribution.cmake" -S "$repo_dir/llvm" -B "$build_dir" -G Ninja \
+  cmake -C "$script_dir/../distribution.cmake" -S "$repo_dir/llvm" -B "$build_dir" -G Ninja \
     "$@" \
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
     -DCMAKE_INSTALL_PREFIX="$install_dir" \

@@ -17,8 +17,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=./common.sh
-source "$SCRIPT_DIR/common.sh"
+# shellcheck source=./utils.sh
+source "$SCRIPT_DIR/utils.sh"
 # shellcheck source=./mlir.sh
 source "$SCRIPT_DIR/mlir.sh"
 
@@ -58,7 +58,7 @@ if [[ "$OSTYPE" == darwin* ]]; then
   for binary in "$ZSTD_EXE_PATH" "$TEST_MLIR_DIR/bin/mold" "$TEST_MLIR_DIR/bin/mlir-opt" "$TEST_MLIR_DIR/lib/libMLIRIR.a"; do
     echo "Checking deployment target: $binary"
     xcrun otool -l "$binary" | awk -v target="$MACOSX_DEPLOYMENT_TARGET" \
-      -f "$SCRIPT_DIR/macos/check-deployment-target.awk"
+      -f "$SCRIPT_DIR/../macos/check-deployment-target.awk"
   done
   log_done
 else
@@ -78,7 +78,7 @@ else
   log_done
 fi
 
-INTEGRATION_SRC="$SCRIPT_DIR/../../tests/integration"
+INTEGRATION_SRC="$SCRIPT_DIR/../../../tests/integration"
 
 log_step "CMake configure - integration test"
 cmake -G Ninja \

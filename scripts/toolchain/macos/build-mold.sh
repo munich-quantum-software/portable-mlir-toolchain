@@ -19,8 +19,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 # shellcheck source=./common.sh
 source "$SCRIPT_DIR/common.sh"
-# shellcheck source=../mold.sh
-source "$SCRIPT_DIR/../mold.sh"
+# shellcheck source=../common/mold.sh
+source "$SCRIPT_DIR/../common/mold.sh"
 
 parse_mold_args "$@"
 tmp_dir="$(mktemp -d)"

@@ -22,12 +22,12 @@ set -euo pipefail
 : "${IO_DIR:?IO_DIR not set}"
 : "${BUILD_WORKSPACE:=/build}"
 
-# shellcheck source=../common.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../common.sh"
-# shellcheck source=../mold.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../mold.sh"
-# shellcheck source=../mlir.sh
-source "$(dirname -- "${BASH_SOURCE[0]}")/../mlir.sh"
+# shellcheck source=../common/utils.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/../common/utils.sh"
+# shellcheck source=../common/mold.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/../common/mold.sh"
+# shellcheck source=../common/mlir.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/../common/mlir.sh"
 
 ZSTD_VERSION="${ZSTD_VERSION:-$(cat "$IO_DIR/zstd.version" 2>/dev/null || echo 1.6.0)}"
 MOLD_VERSION="${MOLD_VERSION:-$(cat "$IO_DIR/mold.version" 2>/dev/null || echo "$DEFAULT_MOLD_VERSION")}"
@@ -96,7 +96,7 @@ build_zstd() {
 
 case "$STAGE" in
   test-installation)
-    bash /work/scripts/toolchain/test-installation.sh \
+    bash /work/scripts/toolchain/common/test-installation.sh \
       "$IO_DIR/zstd.tar.gz" "$IO_DIR/mlir.tar.zst" "$BUILD_TYPE"
     ;;
   build-zstd)

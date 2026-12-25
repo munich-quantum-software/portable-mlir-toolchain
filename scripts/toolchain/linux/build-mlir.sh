@@ -19,8 +19,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 # shellcheck source=./common.sh
 source "$SCRIPT_DIR/common.sh"
-# shellcheck source=../mlir.sh
-source "$SCRIPT_DIR/../mlir.sh"
+# shellcheck source=../common/mlir.sh
+source "$SCRIPT_DIR/../common/mlir.sh"
 
 parse_mlir_args build linux "$@"
 io_dir="$(mktemp -d)"

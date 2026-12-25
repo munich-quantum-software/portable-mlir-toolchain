@@ -14,10 +14,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-# ---------------------------------------------------------------------------
-# Shared logging helpers
-# ---------------------------------------------------------------------------
 _STEP_START=0
+
 log_step() {
   local msg="$*"
   _STEP_START=$(date +%s)
@@ -27,6 +25,7 @@ log_step() {
   echo "     $(date '+%Y-%m-%d %H:%M:%S %Z')"
   echo "════════════════════════════════════════════════════════════════"
 }
+
 log_done() {
   local elapsed=$(( $(date +%s) - _STEP_START ))
   echo "────────────────────────────────────────────────────────────────"
@@ -51,7 +50,6 @@ extract_zstd_executable() {
   chmod +x "$destination_dir/zstd"
   printf '%s\n' "$destination_dir/zstd"
 }
-# ---------------------------------------------------------------------------
 
 compress_dir_to_archive() {
   local source_dir="$1"

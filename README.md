@@ -43,12 +43,12 @@ All platforms build the SDK with LLVM’s `install-distribution` target. The
 and MLIR development libraries, headers and CMake packages, all MLIR tools, and
 selected LLVM utilities. Each SDK includes the LLVM backend for its host.
 
-Linux and macOS share the [mold build](scripts/toolchain/mold.sh) and the
-[LLVM/MLIR build](scripts/toolchain/mlir.sh). On both platforms, `build-mold.sh`
-verifies the default mold 3.1.0 source archive and builds it with Rust 1.100.0.
-Pass the resulting archive to `build-mlir.sh` with `-m`. Both SDK variants
-include the linker used to build LLVM/MLIR. To use it with Clang, add the SDK’s
-`bin` to `PATH` and pass `-fuse-ld=mold`.
+Linux and macOS share the [mold build](scripts/toolchain/common/mold.sh) and the
+[LLVM/MLIR build](scripts/toolchain/common/mlir.sh). On both platforms,
+`build-mold.sh` verifies the default mold 3.1.0 source archive and builds it
+with Rust 1.100.0. Pass the resulting archive to `build-mlir.sh` with `-m`. Both
+SDK variants include the linker used to build LLVM/MLIR. To use it with Clang,
+add the SDK’s `bin` to `PATH` and pass `-fuse-ld=mold`.
 
 Linux builds require Docker and run in the stock manylinux 2.28 image. Each
 stage builds as the calling user with a read-only checkout and a fresh directory
