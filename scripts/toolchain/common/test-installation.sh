@@ -64,6 +64,13 @@ if [[ "$OSTYPE" == darwin* ]]; then
   done
   log_done
 else
+  log_step "Checking address-significance tables for safe identical code folding"
+  # The Lk column must point to a symbol table. Stripping the archive resets it to zero.
+  llvm-readelf -SW "$(llvm-config --libdir)/libLLVMSupport.a" |
+    awk '/ LLVM_ADDRSIG / { found = 1; if ($(NF - 2) == 0) broken = 1 }
+         END { exit !found || broken }'
+  log_done
+
   log_step "Linking a C program through the mold wrapper"
   printf 'int main(void) { return 0; }\n' |
     "$TEST_MLIR_DIR/bin/mold" -run gcc -x c - -o "$TEST_BUILD_DIR/wrapper-smoke"
