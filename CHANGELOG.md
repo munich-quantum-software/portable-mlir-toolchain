@@ -8,6 +8,14 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ## [Unreleased]
 
+## [2026.12.26]
+
+### Distribution
+
+- LLVM tag: `llvmorg-23.1.8`
+- zstd version: `1.6.0`
+- mold version: `3.1.0`
+
 ### Changed
 
 - 🍎 Link LLVM/MLIR with mold and bundle the linker in both macOS SDK variants
@@ -438,7 +446,8 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-software/portable-mlir-toolchain/compare/2026.12.21...HEAD
+[unreleased]: https://github.com/munich-quantum-software/portable-mlir-toolchain/compare/2026.12.26...HEAD
+[2026.12.26]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.26
 [2026.12.21]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.21
 [2026.12.07]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.07
 [2026.11.25]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.11.25
