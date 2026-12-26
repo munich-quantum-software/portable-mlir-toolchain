@@ -150,19 +150,20 @@ build_mlir() {
 
   if [[ "$BUILD_TYPE" == Release ]] && command -v strip >/dev/null 2>&1; then
     log_step "Stripping release binaries"
-    local lib_dir="$install_dir/lib"
-    if [[ -x "$install_dir/bin/llvm-config" ]]; then
-      lib_dir="$("$install_dir/bin/llvm-config" --libdir)"
-    elif [[ -d "$install_dir/lib64" && ! -d "$lib_dir" ]]; then
-      lib_dir="$install_dir/lib64"
-    fi
     if [[ "$OSTYPE" == darwin* ]]; then
       strip -x "$install_dir/bin/mold"
+      local lib_dir="$install_dir/lib"
+      if [[ -x "$install_dir/bin/llvm-config" ]]; then
+        lib_dir="$("$install_dir/bin/llvm-config" --libdir)"
+      elif [[ -d "$install_dir/lib64" && ! -d "$lib_dir" ]]; then
+        lib_dir="$install_dir/lib64"
+      fi
+      find "$lib_dir" -name "*.a" -exec strip -S {} + 2>/dev/null || true
     else
+      # Stripping ELF archives invalidates the .llvm_addrsig symbol references used by safe ICF.
       strip --strip-unneeded "$install_dir/bin/mold"
     fi
     find "$install_dir/bin" -type f -perm -111 ! -name mold -exec strip -S {} + 2>/dev/null || true
-    find "$lib_dir" -name "*.a" -exec strip -S {} + 2>/dev/null || true
     log_done
   fi
 
