@@ -13,7 +13,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
-cmake_minimum_required(VERSION 3.24...4.2)
+cmake_minimum_required(VERSION 3.24...4.5)
 project(mlir_integration_test C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
