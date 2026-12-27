@@ -8,7 +8,7 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ## [Unreleased]
 
-## [2026.12.26]
+## [2026.12.27]
 
 ### Distribution
 
@@ -23,6 +23,11 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 - 📦 Reduce the installed size of Linux SDKs by stripping unneeded symbols from
   mold ([#155]) ([**@denialhaag**])
 - ⬆️ Update default mold version to 3.1.0 ([#154]) ([**@denialhaag**])
+
+### Fixed
+
+- 🐛 Preserve address-significance tables in Linux SDK archives for safe
+  identical code folding ([#162]) ([**@burgholzer**])
 
 ## [2026.12.21]
 
@@ -446,8 +451,8 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-software/portable-mlir-toolchain/compare/2026.12.26...HEAD
-[2026.12.26]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.26
+[unreleased]: https://github.com/munich-quantum-software/portable-mlir-toolchain/compare/2026.12.27...HEAD
+[2026.12.27]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.27
 [2026.12.21]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.21
 [2026.12.07]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.07
 [2026.11.25]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.11.25
@@ -478,6 +483,7 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- PR links -->
 
+[#162]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/162
 [#156]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/156
 [#155]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/155
 [#154]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/154
