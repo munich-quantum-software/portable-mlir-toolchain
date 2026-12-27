@@ -68,7 +68,7 @@ set(components
     llvm-dwarfdump)
 
 if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-  list(APPEND components LLVMgold)
+  list(APPEND components LLVMgold lld)
 elseif(CMAKE_HOST_APPLE)
   list(APPEND components llvm-install-name-tool llvm-bitcode-strip)
 elseif(CMAKE_HOST_WIN32)

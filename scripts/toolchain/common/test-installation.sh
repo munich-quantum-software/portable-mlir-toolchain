@@ -85,6 +85,15 @@ else
     "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/lto-smoke"
   "$TEST_BUILD_DIR/lto-smoke"
   log_done
+
+  log_step "Profiling LLVM bitcode with LLD and compiler-rt"
+  "$TEST_MLIR_DIR/bin/ld.lld" --version
+  opt -passes='pgo-instr-gen,instrprof' -module-summary "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/profile.bc"
+  gcc -B"$TEST_MLIR_DIR/bin" -fno-use-linker-plugin -fuse-ld=lld -Wl,-u,__llvm_profile_runtime \
+    "$TEST_BUILD_DIR/profile.bc" "$TEST_MLIR_DIR"/lib/linux/libclang_rt.profile-*.a -o "$TEST_BUILD_DIR/profile"
+  LLVM_PROFILE_FILE="$TEST_BUILD_DIR/main.profraw" "$TEST_BUILD_DIR/profile"
+  llvm-profdata show --function=main --counts "$TEST_BUILD_DIR/main.profraw" | grep -F 'Block counts: [1]'
+  log_done
 fi
 
 INTEGRATION_SRC="$SCRIPT_DIR/../../../tests/integration"
