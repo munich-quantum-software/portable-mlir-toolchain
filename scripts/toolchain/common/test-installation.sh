@@ -78,21 +78,29 @@ else
   "$TEST_BUILD_DIR/wrapper-smoke"
   log_done
 
-  log_step "Linking LLVM bitcode with the installed mold plugin"
+  log_step "Profiling LLVM bitcode with mold and compiler-rt"
   printf 'define i32 @main() { ret i32 0 }\n' |
-    opt -mtriple="$(llvm-config --host-target)" -module-summary -o "$TEST_BUILD_DIR/main.bc"
+    opt -mtriple="$(llvm-config --host-target)" -o "$TEST_BUILD_DIR/main.bc"
+  opt -O2 -pgo-kind=pgo-instr-gen-pipeline -pgo-temporal-instrumentation -module-summary \
+    "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/profile.bc"
   gcc -fno-use-linker-plugin -fuse-ld=mold "-Wl,-plugin,$(llvm-config --libdir)/LLVMgold.so" \
-    "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/lto-smoke"
-  "$TEST_BUILD_DIR/lto-smoke"
+    -Wl,-u,__llvm_profile_runtime "$TEST_BUILD_DIR/profile.bc" "$TEST_MLIR_DIR"/lib/linux/libclang_rt.profile-*.a \
+    -o "$TEST_BUILD_DIR/profile"
+  check_mold_linked "$TEST_BUILD_DIR/profile"
+  LLVM_PROFILE_FILE="$TEST_BUILD_DIR/main.profraw" "$TEST_BUILD_DIR/profile"
+  profile="$TEST_BUILD_DIR/main.profdata"
+  llvm-profdata merge "$TEST_BUILD_DIR/main.profraw" -o "$profile"
   log_done
 
-  log_step "Profiling LLVM bitcode with LLD and compiler-rt"
+  log_step "Using the profile for optimization and LLD startup ordering"
   "$TEST_MLIR_DIR/bin/ld.lld" --version
-  opt -passes='pgo-instr-gen,instrprof' -module-summary "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/profile.bc"
-  gcc -B"$TEST_MLIR_DIR/bin" -fno-use-linker-plugin -fuse-ld=lld -Wl,-u,__llvm_profile_runtime \
-    "$TEST_BUILD_DIR/profile.bc" "$TEST_MLIR_DIR"/lib/linux/libclang_rt.profile-*.a -o "$TEST_BUILD_DIR/profile"
-  LLVM_PROFILE_FILE="$TEST_BUILD_DIR/main.profraw" "$TEST_BUILD_DIR/profile"
-  llvm-profdata show --function=main --counts "$TEST_BUILD_DIR/main.profraw" | grep -F 'Block counts: [1]'
+  opt -O2 -pgo-kind=pgo-instr-use-pipeline -profile-file="$profile" -module-summary \
+    "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/optimized.bc"
+  llvm-dis "$TEST_BUILD_DIR/optimized.bc" -o - | grep -F '!"function_entry_count", i64 1}'
+  gcc -B"$TEST_MLIR_DIR/bin" -fno-use-linker-plugin -fuse-ld=lld \
+    "-Wl,--irpgo-profile=$profile,--bp-startup-sort=function,--bp-compression-sort-section=.text*" \
+    "$TEST_BUILD_DIR/optimized.bc" -o "$TEST_BUILD_DIR/optimized"
+  "$TEST_BUILD_DIR/optimized"
   log_done
 fi
 
