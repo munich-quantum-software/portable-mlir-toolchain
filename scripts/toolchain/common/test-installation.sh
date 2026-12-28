@@ -78,30 +78,32 @@ else
   "$TEST_BUILD_DIR/wrapper-smoke"
   log_done
 
-  log_step "Profiling LLVM bitcode with mold and compiler-rt"
-  printf 'define i32 @main() { ret i32 0 }\n' |
-    opt -mtriple="$(llvm-config --host-target)" -o "$TEST_BUILD_DIR/main.bc"
-  opt -O2 -pgo-kind=pgo-instr-gen-pipeline -pgo-temporal-instrumentation -module-summary \
-    "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/profile.bc"
-  gcc -fno-use-linker-plugin -fuse-ld=mold "-Wl,-plugin,$(llvm-config --libdir)/LLVMgold.so" \
-    -Wl,-u,__llvm_profile_runtime "$TEST_BUILD_DIR/profile.bc" "$TEST_MLIR_DIR"/lib/linux/libclang_rt.profile-*.a \
-    -o "$TEST_BUILD_DIR/profile"
-  check_mold_linked "$TEST_BUILD_DIR/profile"
-  LLVM_PROFILE_FILE="$TEST_BUILD_DIR/main.profraw" "$TEST_BUILD_DIR/profile"
-  profile="$TEST_BUILD_DIR/main.profdata"
-  llvm-profdata merge "$TEST_BUILD_DIR/main.profraw" -o "$profile"
-  log_done
+  (
+    cd "$TEST_BUILD_DIR"
+    log_step "Linking LLVM bitcode with the installed mold plugin"
+    printf 'define i32 @main() { ret i32 0 }\n' |
+      opt -mtriple="$(llvm-config --host-target)" -module-summary -o main.bc
+    gcc -fno-use-linker-plugin -fuse-ld=mold "-Wl,-plugin,$(llvm-config --libdir)/LLVMgold.so" main.bc -o lto-smoke
+    check_mold_linked lto-smoke
+    ./lto-smoke
+    log_done
 
-  log_step "Using the profile for optimization and LLD startup ordering"
-  "$TEST_MLIR_DIR/bin/ld.lld" --version
-  opt -O2 -pgo-kind=pgo-instr-use-pipeline -profile-file="$profile" -module-summary \
-    "$TEST_BUILD_DIR/main.bc" -o "$TEST_BUILD_DIR/optimized.bc"
-  llvm-dis "$TEST_BUILD_DIR/optimized.bc" -o - | grep -F '!"function_entry_count", i64 1}'
-  gcc -B"$TEST_MLIR_DIR/bin" -fno-use-linker-plugin -fuse-ld=lld \
-    "-Wl,--irpgo-profile=$profile,--bp-startup-sort=function,--bp-compression-sort-section=.text*" \
-    "$TEST_BUILD_DIR/optimized.bc" -o "$TEST_BUILD_DIR/optimized"
-  "$TEST_BUILD_DIR/optimized"
-  log_done
+    log_step "Training and using a temporal profile with LLD"
+    "$TEST_MLIR_DIR/bin/ld.lld" --version
+    lld=(gcc -B"$TEST_MLIR_DIR/bin" -fno-use-linker-plugin -fuse-ld=lld)
+    opt -O2 -pgo-kind=pgo-instr-gen-pipeline -pgo-temporal-instrumentation -module-summary main.bc -o profile.bc
+    "${lld[@]}" -Wl,-u,__llvm_profile_runtime profile.bc "$TEST_MLIR_DIR"/lib/linux/libclang_rt.profile-*.a -o profile
+    LLVM_PROFILE_FILE=main.profraw ./profile
+    llvm-profdata merge main.profraw -o main.profdata
+    llvm-profdata show --temporal-profile-traces main.profdata | grep -w main
+
+    opt -O2 -pgo-kind=pgo-instr-use-pipeline -profile-file=main.profdata -module-summary main.bc -o optimized.bc
+    llvm-dis optimized.bc -o - | grep -F '!"function_entry_count", i64 1}'
+    "${lld[@]}" '-Wl,--irpgo-profile=main.profdata,--bp-startup-sort=function,--bp-compression-sort-section=.text*' \
+      optimized.bc -o optimized
+    ./optimized
+    log_done
+  )
 fi
 
 INTEGRATION_SRC="$SCRIPT_DIR/../../../tests/integration"

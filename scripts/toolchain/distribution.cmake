@@ -17,6 +17,7 @@
 set(LLVM_STRICT_DISTRIBUTIONS
     ON
     CACHE BOOL "")
+set(projects mlir)
 set(components
     llvm-libraries
     llvm-headers
@@ -68,6 +69,7 @@ set(components
     llvm-dwarfdump)
 
 if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
+  list(APPEND projects lld)
   list(APPEND components LLVMgold lld)
 elseif(CMAKE_HOST_APPLE)
   list(APPEND components llvm-install-name-tool llvm-bitcode-strip)
@@ -75,6 +77,9 @@ elseif(CMAKE_HOST_WIN32)
   list(APPEND components llvm-rc llvm-cvtres)
 endif()
 
+set(LLVM_ENABLE_PROJECTS
+    "${projects}"
+    CACHE STRING "LLVM projects for the portable SDK")
 set(LLVM_DISTRIBUTION_COMPONENTS
     "${components}"
     CACHE STRING "Portable LLVM/MLIR SDK components")

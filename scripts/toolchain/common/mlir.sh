@@ -117,16 +117,11 @@ build_mlir() {
   use_sdk_mold "$install_dir"
   download_llvm_source "$LLVM_PROJECT_REF" "$repo_dir"
 
-  local projects=mlir
-  if [[ "$OSTYPE" == linux* ]]; then
-    projects+=";lld"
-  fi
   log_step "CMake configure MLIR ($BUILD_TYPE)"
   cmake -C "$script_dir/../distribution.cmake" -S "$repo_dir/llvm" -B "$build_dir" -G Ninja \
     "$@" \
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
     -DCMAKE_INSTALL_PREFIX="$install_dir" \
-    -DLLVM_ENABLE_PROJECTS="$projects" \
     -DLLVM_BUILD_EXAMPLES=OFF \
     -DLLVM_INCLUDE_EXAMPLES=OFF \
     -DLLVM_BUILD_TESTS=OFF \
