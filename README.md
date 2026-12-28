@@ -62,6 +62,13 @@ wrapper for `mold -run` is embedded in the mold executable. Clang consumers can
 link ThinLTO objects by adding the SDK’s `bin` to `PATH` and passing
 `-fuse-ld=mold -Wl,-plugin,<sdk>/lib/LLVMgold.so`.
 
+All platforms include `llvm-profdata`. The Linux SDK also ships LLD and
+compiler-rt’s host profiling runtime. Use `-B<sdk>/bin -fuse-ld=lld` for both
+profile-guided links. Add `-resource-dir=<sdk>` when linking with
+`-fprofile-generate`. Keep Clang’s default resource directory when compiling so
+it can find its built-in headers. For startup ordering, pass
+`-Wl,--irpgo-profile=<profile>,--bp-startup-sort=function` at the final link.
+
 macOS builds use Xcode’s Apple Clang and require C++20 support, CMake, uv, and
 rustup. Apple Clang selects mold through the SDK’s `ld64.mold` alias.
 

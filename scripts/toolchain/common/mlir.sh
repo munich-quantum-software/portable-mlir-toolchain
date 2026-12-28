@@ -122,7 +122,6 @@ build_mlir() {
     "$@" \
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
     -DCMAKE_INSTALL_PREFIX="$install_dir" \
-    -DLLVM_ENABLE_PROJECTS=mlir \
     -DLLVM_BUILD_EXAMPLES=OFF \
     -DLLVM_INCLUDE_EXAMPLES=OFF \
     -DLLVM_BUILD_TESTS=OFF \
@@ -145,6 +144,18 @@ build_mlir() {
   log_step "Build and install MLIR (${BUILD_TYPE})"
   cmake --build "$build_dir" --target install-distribution --config "$BUILD_TYPE"
   log_done
+
+  if [[ "$OSTYPE" == linux* ]]; then
+    log_step "Installing the compiler-rt profile runtime"
+    cmake -S "$repo_dir/runtimes" -B "$build_dir/profile" -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$install_dir" \
+      -DCMAKE_C_COMPILER_TARGET="$("$CC" -print-target-triple)" \
+      -DLLVM_DIR="$build_dir/lib/cmake/llvm" -DLLVM_INCLUDE_TESTS=OFF \
+      -DLLVM_ENABLE_RUNTIMES=compiler-rt -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
+      -DCOMPILER_RT_BUILD_PROFILE_ROCM=OFF
+    cmake --build "$build_dir/profile" --target install-profile
+    log_done
+  fi
 
   rm -rf "$repo_dir" "$build_dir"
 
