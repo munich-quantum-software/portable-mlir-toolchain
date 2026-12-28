@@ -157,6 +157,8 @@ build_mlir() {
     log_done
   fi
 
+  # Check disk headroom while the source, build and install trees still coexist.
+  df -m "$workspace"
   rm -rf "$repo_dir" "$build_dir"
 
   if [[ "$BUILD_TYPE" == Release ]] && command -v strip >/dev/null 2>&1; then

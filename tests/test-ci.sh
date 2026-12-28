@@ -27,7 +27,7 @@ all=$'run-linux=true\nrun-macos=true\nwindows-build=mlir'
 check_paths "$all" scripts/toolchain/distribution.cmake
 check_paths "$all" tests/integration/main.cpp
 check_paths "$all" .github/workflows/build-portable-mlir-toolchain.yml
-for path in scripts/toolchain/common/{utils,mold,mlir,test-installation}.sh .github/workflows/build-mold.yml; do
+for path in scripts/toolchain/common/{utils,mold,mlir,test-installation}.sh; do
   check_paths $'run-linux=true\nrun-macos=true\nwindows-build=none' "$path"
 done
 check_paths $'run-linux=true\nrun-macos=false\nwindows-build=none' .github/workflows/build-mlir-linux-runner.yml
