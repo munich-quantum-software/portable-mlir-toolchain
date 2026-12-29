@@ -18,35 +18,21 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ### Added
 
-- 📦 Bundle LLD and the compiler-rt profile runtime in both Linux SDK variants
-  for profile-guided builds ([#163]) ([**@burgholzer**])
+- 📦 Ship LLD and the compiler-rt profile runtime in both Linux SDK variants
+  ([#163]) ([**@burgholzer**])
 
 ### Changed
 
-- ⚡ Reduce CI archive size and compression time with zstd level 13 and shorter
-  long-distance matches. Release archives still use level 19 ([#166])
-  ([**@burgholzer**])
-- 👷 Build and test both macOS SDKs on one runner. Build zstd and mold together
-  on each Linux architecture ([#167]) ([**@burgholzer**])
-- ⚡ Avoid a second TableGen build in Release mode with assertions enabled
-  ([#164]) ([**@burgholzer**])
-- 👷 Show `YYYY.MM.DD` in the workflow input description so changing the release
-  date no longer triggers a full SDK build ([#165]) ([**@burgholzer**])
-- 👷 Publish SDKs through the `release` environment on GitHub ([#159])
-  ([**@denialhaag**])
-- 🔧 Group related Renovate updates and keep major updates in separate PRs
-  ([#160]) ([**@denialhaag**])
-- ⬆️ Update the rumdl pre-commit hook to 0.4.4 ([#158]) ([**Renovate**])
 - 🍎 Link LLVM/MLIR with mold and bundle the linker in both macOS SDK variants
   ([#156]) ([**@denialhaag**])
 - 📦 Reduce the installed size of Linux SDKs by stripping unneeded symbols from
   mold ([#155]) ([**@denialhaag**])
-- ⬆️ Update the default mold version to 3.1.0 ([#154]) ([**@denialhaag**])
+- ⬆️ Update default mold version to 3.1.0 ([#154]) ([**@denialhaag**])
 
 ### Fixed
 
-- 🐛 Preserve address-significance tables in Linux static libraries so LLD can
-  safely fold identical code ([#162]) ([**@burgholzer**])
+- 🐛 Preserve address-significance tables in Linux SDK archives for safe
+  identical code folding ([#162]) ([**@burgholzer**])
 
 ## [2026.12.21]
 
@@ -502,15 +488,8 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- PR links -->
 
-[#167]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/167
-[#166]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/166
-[#165]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/165
-[#164]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/164
 [#163]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/163
 [#162]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/162
-[#160]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/160
-[#159]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/159
-[#158]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/158
 [#156]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/156
 [#155]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/155
 [#154]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/154
@@ -545,7 +524,6 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 [**@burgholzer**]: https://github.com/burgholzer
 [**@denialhaag**]: https://github.com/denialhaag
-[**Renovate**]: https://github.com/apps/renovate
 
 <!-- General links -->
 
