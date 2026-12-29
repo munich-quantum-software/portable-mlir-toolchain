@@ -61,7 +61,8 @@ compress_dir_to_archive() {
 
   local level="${ZSTD_COMPRESSION_LEVEL:-19}"
   log_step "Compressing $source_dir to $archive_path (zstd level $level)"
-  tar -C "$source_dir" -cf - . | "$zstd_exe" "-$level" --long=31 --threads=0 -f -o "$archive_path" -
+  tar -C "$source_dir" -cf - . |
+    "$zstd_exe" "-$level" --long=31 --zstd=ldmMinMatch=32 --threads=0 -f -o "$archive_path" -
   log_done
 }
 

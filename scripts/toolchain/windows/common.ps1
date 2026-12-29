@@ -226,7 +226,8 @@ function Compress-DirectoryToArchive {
     Write-Step "Compressing directory $SourceDir to archive $ArchivePath (zstd level $level)"
     Push-Location $sourceFullPath > $null
     try {
-        tar -cf - . | & $ZstdExePath "-$level" '--long=30' '--threads=0' '-f' '-o' $ArchivePath '-'
+        tar -cf - . |
+            & $ZstdExePath "-$level" '--long=30' '--zstd=ldmMinMatch=32' '--threads=0' '-f' '-o' $ArchivePath '-'
     } finally {
         Pop-Location > $null
     }
