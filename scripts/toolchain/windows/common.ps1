@@ -362,7 +362,6 @@ function Get-LlvmCommonCMakeArgs {
         '-DLLVM_ENABLE_LIBEDIT=OFF',
         '-DLLVM_ENABLE_LIBPFM=OFF',
         '-DLLVM_INSTALL_UTILS=ON',
-        '-DLLVM_OPTIMIZED_TABLEGEN=ON',
         '-DLLVM_ENABLE_WARNINGS=OFF',
         '-DLLVM_ENABLE_ZSTD=OFF',
         # DIA SDK creates compatibility issues on Windows
