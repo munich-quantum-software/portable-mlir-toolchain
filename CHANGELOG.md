@@ -8,6 +8,19 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 
 ## [Unreleased]
 
+## [2026.12.29]
+
+### Distribution
+
+- LLVM tag: `llvmorg-23.1.8`
+- zstd version: `1.6.0`
+- mold version: `3.1.0`
+
+### Added
+
+- 📦 Ship LLD and the compiler-rt profile runtime in both Linux SDK variants
+  ([#163]) ([**@burgholzer**])
+
 ### Changed
 
 - 🍎 Link LLVM/MLIR with mold and bundle the linker in both macOS SDK variants
@@ -15,6 +28,11 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 - 📦 Reduce the installed size of Linux SDKs by stripping unneeded symbols from
   mold ([#155]) ([**@denialhaag**])
 - ⬆️ Update default mold version to 3.1.0 ([#154]) ([**@denialhaag**])
+
+### Fixed
+
+- 🐛 Preserve address-significance tables in Linux SDK archives for safe
+  identical code folding ([#162]) ([**@burgholzer**])
 
 ## [2026.12.21]
 
@@ -438,7 +456,8 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-software/portable-mlir-toolchain/compare/2026.12.21...HEAD
+[unreleased]: https://github.com/munich-quantum-software/portable-mlir-toolchain/compare/2026.12.29...HEAD
+[2026.12.29]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.29
 [2026.12.21]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.21
 [2026.12.07]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.12.07
 [2026.11.25]: https://github.com/munich-quantum-software/portable-mlir-toolchain/releases/tag/2026.11.25
@@ -469,6 +488,8 @@ _This is the initial release of the `portable-mlir-toolchain` project._
 
 <!-- PR links -->
 
+[#163]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/163
+[#162]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/162
 [#156]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/156
 [#155]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/155
 [#154]: https://github.com/munich-quantum-software/portable-mlir-toolchain/pull/154
