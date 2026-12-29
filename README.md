@@ -100,8 +100,10 @@ CI accepts an LLVM tag, commit hash, or branch name without slashes. It resolves
 the ref to one commit for all platforms. Archives use the `llvmorg-X.Y.Z` label
 for LLVM release tags and the full commit hash for other refs.
 
-Non-release CI builds use zstd level 15 for `.tar.zst` artifacts. Release
-workflows and local builds use level 19 by default.
+Non-release CI builds use zstd level 13 for `.tar.zst` artifacts. Release
+workflows and local builds use level 19 by default. Both use a 32-byte minimum
+match length for long-distance matching to compress repeated code across the
+SDK's static libraries and tools.
 
 After merging the release preparation PR, run **Build Portable MLIR Toolchain**
 on `main`. Enable `release` and supply the upstream LLVM ref, an unused

@@ -40,13 +40,16 @@ permissions:
 
 env:
   CMAKE_BUILD_PARALLEL_LEVEL: 4
+  NINJA_VERSION: ${{ inputs.ninja-version }}
+  LLVM_PROJECT_REF: ${{ inputs.llvm-project-sha }}
   ZSTD_COMPRESSION_LEVEL: ${{ inputs.zstd-compression-level }}
   ZSTD_ARCHIVE_PATH: zstd-${{ inputs.zstd-version }}_arm64-apple-darwin.tar.gz
+  MOLD_ARCHIVE_PATH: mold-${{ inputs.mold-version }}_arm64-apple-darwin.tar.zst
 
 jobs:
-  build-zstd:
+  build-mlir-release:
     runs-on: ${{ inputs.runs-on }}
-    name: "${{ inputs.runs-on }}: Build zstd"
+    name: "${{ inputs.runs-on }}: Build and test both MLIR SDKs"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,66 +63,25 @@ jobs:
       - name: Build zstd
         env:
           ZSTD_VERSION: ${{ inputs.zstd-version }}
-          NINJA_VERSION: ${{ inputs.ninja-version }}
         run: |
           bash "$GITHUB_WORKSPACE"/scripts/toolchain/macos/build-zstd.sh \
             -a "$ZSTD_ARCHIVE_PATH" \
             -v "$ZSTD_VERSION" \
             -n "$NINJA_VERSION"
-      - name: Upload zstd executable (final payload)
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: ${{ env.ZSTD_ARCHIVE_PATH }}
-          if-no-files-found: error
-          archive: false
-
-  build-mold:
-    needs: build-zstd
-    uses: $/.github/workflows/build-mold.yml
-    with:
-      runs-on: ${{ inputs.runs-on }}
-      target: arm64-apple-darwin
-      zstd-version: ${{ inputs.zstd-version }}
-      zstd-compression-level: ${{ inputs.zstd-compression-level }}
-      mold-version: ${{ inputs.mold-version }}
-
-  build-mlir-release:
-    needs: [build-mold]
-    strategy:
-      fail-fast: false
-      matrix:
-        assertions: ["ON", "OFF"]
-    runs-on: ${{ inputs.runs-on }}
-    name: "${{ inputs.runs-on }}: Build MLIR (Release, assertions=${{ matrix.assertions }})"
-    env:
-      LLVM_ENABLE_ASSERTIONS: ${{ matrix.assertions }}
-      MLIR_ARCHIVE_PATH: llvm-mlir_${{ inputs.llvm-project-ref }}_arm64-apple-darwin${{ matrix.assertions == 'OFF' && '_noassert' || '' }}.tar.zst
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: 3.14
-          activate-environment: true
-          enable-cache: false
-      - name: Download zstd executable
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ env.ZSTD_ARCHIVE_PATH }}
-          skip-decompress: true
-      - name: Download mold installation archive
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.build-mold.outputs.archive-name }}
-          skip-decompress: true
-      - name: Build and package MLIR (Release)
+      - name: Build mold
         env:
-          LLVM_PROJECT_REF: ${{ inputs.llvm-project-sha }}
-          MOLD_ARCHIVE_PATH: ${{ needs.build-mold.outputs.archive-name }}
-          NINJA_VERSION: ${{ inputs.ninja-version }}
+          MOLD_VERSION: ${{ inputs.mold-version }}
         run: |
+          bash "$GITHUB_WORKSPACE"/scripts/toolchain/macos/build-mold.sh \
+            -z "$ZSTD_ARCHIVE_PATH" \
+            -a "$MOLD_ARCHIVE_PATH" \
+            -v "$MOLD_VERSION"
+      - name: Build and test MLIR (Release, assertions=ON)
+        env:
+          LLVM_ENABLE_ASSERTIONS: "ON"
+          MLIR_ARCHIVE_PATH: &assertions llvm-mlir_${{ inputs.llvm-project-ref }}_arm64-apple-darwin.tar.zst
+        run: &build-and-test |
+          df -m "${TMPDIR:-/tmp}"
           bash "$GITHUB_WORKSPACE"/scripts/toolchain/macos/build-mlir.sh \
             -r "$LLVM_PROJECT_REF" \
             -z "$ZSTD_ARCHIVE_PATH" \
@@ -127,18 +89,31 @@ jobs:
             -a "$MLIR_ARCHIVE_PATH" \
             -n "$NINJA_VERSION" \
             -b Release
-      - name: Test installation (Release)
-        env:
-          NINJA_VERSION: ${{ inputs.ninja-version }}
-        run: |
           bash "$GITHUB_WORKSPACE"/scripts/toolchain/macos/test-installation.sh \
             -z "$ZSTD_ARCHIVE_PATH" \
             -a "$MLIR_ARCHIVE_PATH" \
             -n "$NINJA_VERSION" \
             -b Release
-      - name: Upload MLIR archive (Release)
+      - name: Build and test MLIR (Release, assertions=OFF)
+        env:
+          LLVM_ENABLE_ASSERTIONS: "OFF"
+          MLIR_ARCHIVE_PATH: &noassert llvm-mlir_${{ inputs.llvm-project-ref }}_arm64-apple-darwin_noassert.tar.zst
+        run: *build-and-test
+      - name: Upload zstd executable (final payload)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ${{ env.MLIR_ARCHIVE_PATH }}
+          path: ${{ env.ZSTD_ARCHIVE_PATH }}
+          if-no-files-found: error
+          archive: false
+      - name: Upload MLIR archive (Release, assertions=ON)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: *assertions
+          if-no-files-found: error
+          archive: false
+      - name: Upload MLIR archive (Release, assertions=OFF)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: *noassert
           if-no-files-found: error
           archive: false

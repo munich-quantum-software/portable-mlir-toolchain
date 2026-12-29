@@ -226,7 +226,8 @@ function Compress-DirectoryToArchive {
     Write-Step "Compressing directory $SourceDir to archive $ArchivePath (zstd level $level)"
     Push-Location $sourceFullPath > $null
     try {
-        tar -cf - . | & $ZstdExePath "-$level" '--long=30' '--threads=0' '-f' '-o' $ArchivePath '-'
+        tar -cf - . |
+            & $ZstdExePath "-$level" '--long=30' '--zstd=ldmMinMatch=32' '--threads=0' '-f' '-o' $ArchivePath '-'
     } finally {
         Pop-Location > $null
     }
@@ -362,7 +363,6 @@ function Get-LlvmCommonCMakeArgs {
         '-DLLVM_ENABLE_LIBEDIT=OFF',
         '-DLLVM_ENABLE_LIBPFM=OFF',
         '-DLLVM_INSTALL_UTILS=ON',
-        '-DLLVM_OPTIMIZED_TABLEGEN=ON',
         '-DLLVM_ENABLE_WARNINGS=OFF',
         '-DLLVM_ENABLE_ZSTD=OFF',
         # DIA SDK creates compatibility issues on Windows

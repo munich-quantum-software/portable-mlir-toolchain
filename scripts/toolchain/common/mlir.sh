@@ -117,6 +117,10 @@ build_mlir() {
   use_sdk_mold "$install_dir"
   download_llvm_source "$LLVM_PROJECT_REF" "$repo_dir"
 
+  # Release already builds optimized generators. Avoid a second host build with assertions enabled.
+  if [[ "$BUILD_TYPE" == Debug ]]; then
+    set -- "$@" -DLLVM_OPTIMIZED_TABLEGEN=ON
+  fi
   log_step "CMake configure MLIR ($BUILD_TYPE)"
   cmake -C "$script_dir/../distribution.cmake" -S "$repo_dir/llvm" -B "$build_dir" -G Ninja \
     "$@" \
@@ -135,7 +139,6 @@ build_mlir() {
     -DLLVM_ENABLE_LIBEDIT=OFF \
     -DLLVM_ENABLE_LIBPFM=OFF \
     -DLLVM_INSTALL_UTILS=ON \
-    -DLLVM_OPTIMIZED_TABLEGEN=ON \
     -DLLVM_ENABLE_WARNINGS=OFF \
     -DLLVM_ENABLE_ZSTD=OFF \
     -DLLVM_USE_LINKER=mold
@@ -157,6 +160,8 @@ build_mlir() {
     log_done
   fi
 
+  # Check disk headroom while the source, build and install trees still coexist.
+  df -m "$workspace"
   rm -rf "$repo_dir" "$build_dir"
 
   if [[ "$BUILD_TYPE" == Release ]] && command -v strip >/dev/null 2>&1; then
